@@ -1,0 +1,3362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Doraemon Super Center - Siêu Trung Tâm Điều Khiển</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f0f23 75%, #000000 100%);
+            color: #fff;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Background with Matrix-like Effect */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 204, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 127, 0.1) 0%, transparent 50%);
+        }
+
+        .digital-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 1;
+            transition: all 1s ease-in-out;
+            z-index: 100;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-box:hover {
+            transform: scale(1.02);
+        }
+
+        .password-input, .quiz-input {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.9);
+            outline: none;
+            color: #333;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .password-input:focus, .quiz-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 20px rgba(118, 75, 162, 0.3);
+            transform: scale(1.02);
+        }
+
+        .doraemon-logo {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Main Interface */
+        .sci-fi-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            background: transparent;
+            display: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 2rem;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: grid-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes grid-pulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Enhanced Control Panel Layout */
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 1200px) {
+            .control-panel {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .control-panel {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .control-module {
+                padding: 1rem;
+            }
+            
+            .game-container {
+                height: auto;
+                min-height: 300px;
+            }
+        }
+
+        .control-module {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.15) 0%, rgba(0, 204, 0, 0.05) 100%);
+            border: 2px solid #00ff00;
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 0, 0.2),
+                inset 0 0 30px rgba(0, 255, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .control-module:hover {
+            border-color: #00ffff;
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 0.4),
+                inset 0 0 40px rgba(0, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .control-module::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .control-module:hover::before {
+            left: 100%;
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .module-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .module-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        /* Game Modules */
+        .game-container {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 320px;
+            height: 320px;
+            margin: 0 auto;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .chess-square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .chess-square.white { background: #f0d9b5; color: #333; }
+        .chess-square.black { background: #b58863; color: #fff; }
+        .chess-square.selected { 
+            background: rgba(255, 255, 0, 0.8) !important; 
+            box-shadow: inset 0 0 20px rgba(255, 255, 0, 0.8);
+        }
+        .chess-square.possible-move { 
+            background: rgba(0, 255, 0, 0.6) !important; 
+        }
+
+        /* Snake Game */
+        .snake-canvas {
+            background: #000;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Quiz Game */
+        .quiz-question {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-option {
+            background: rgba(0, 204, 0, 0.2);
+            border: 2px solid #00cc00;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quiz-option:hover {
+            background: rgba(0, 255, 0, 0.3);
+            border-color: #00ff00;
+            transform: scale(1.05);
+        }
+
+        .quiz-option.correct {
+            background: rgba(0, 255, 0, 0.5);
+            border-color: #00ff00;
+        }
+
+        .quiz-option.wrong {
+            background: rgba(255, 0, 0, 0.5);
+            border-color: #ff0000;
+        }
+
+        /* Enhanced Terminal */
+        .super-terminal {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 1rem;
+            font-family: 'Roboto Mono', monospace;
+            color: #00ff00;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #00ff00;
+        }
+
+        .terminal-output {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: rgba(0, 255, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .terminal-prompt {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #00ff00;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1rem;
+        }
+
+        /* Enhanced Chat System */
+        .super-chat {
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            color: #000;
+            padding: 1rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .chat-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            word-wrap: break-word;
+            animation: slideInLeft 0.3s ease;
+        }
+
+        .chat-message.ai {
+            background: rgba(0, 204, 255, 0.1);
+            border-color: #00ccff;
+            margin-left: 1rem;
+        }
+
+        .chat-message.user {
+            background: rgba(255, 255, 0, 0.1);
+            border-color: #ffff00;
+            margin-right: 1rem;
+            text-align: right;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            gap: 0.5rem;
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 0.8rem;
+            color: #00ff00;
+            outline: none;
+        }
+
+        /* Enhanced Data Dashboard */
+        .data-dashboard {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 1rem;
+            height: 400px;
+            overflow: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.2), rgba(0, 204, 0, 0.1));
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ff00;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #cccccc;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container {
+            height: 200px;
+            background: rgba(0, 255, 0, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: end;
+            gap: 0.5rem;
+            justify-content: space-around;
+        }
+
+        .chart-bar {
+            background: linear-gradient(to top, #00ff00, #00ffff);
+            border-radius: 5px 5px 0 0;
+            transition: height 0.5s ease;
+            width: 20px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        /* Control Buttons */
+        .control-btn {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 0.8rem 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, #00ffff, #00ff00);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Game Controls */
+        .game-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Audio Visualizer */
+        .audio-visualizer {
+            height: 60px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            display: flex;
+            align-items: end;
+            gap: 2px;
+            padding: 0.5rem;
+            overflow: hidden;
+        }
+
+        .audio-bar {
+            background: linear-gradient(to top, #ff0000, #ffff00, #00ff00);
+            width: 4px;
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        /* Popup Messages */
+        .popup-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.95), rgba(0, 204, 0, 0.95));
+            color: #000;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.8);
+            z-index: 1000;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            animation: popupAppear 0.5s ease;
+        }
+
+        @keyframes popupAppear {
+            from { 
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            to { 
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            border: 4px solid rgba(0, 255, 0, 0.1);
+            border-top: 4px solid #00ff00;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Sound Controls */
+        .sound-controls {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .sound-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 255, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 50%;
+            color: #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .sound-btn:hover {
+            background: rgba(0, 255, 255, 0.8);
+            border-color: #00ffff;
+            transform: scale(1.1);
+        }
+
+        /* Accessibility */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Performance Optimizations */
+        .gpu-accelerated {
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        /* Easter Eggs */
+        .easter-egg {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%2300ff00"/><text x="50" y="55" text-anchor="middle" fill="black" font-size="20">🎮</text></svg>');
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background Effect -->
+    <div class="matrix-bg"></div>
+    <canvas class="digital-rain" id="digitalRain"></canvas>
+
+    <!-- Sound Controls -->
+    <div class="sound-controls">
+        <button class="sound-btn" id="soundToggle" title="Bật/Tắt âm thanh">🔊</button>
+        <button class="sound-btn" id="musicToggle" title="Bật/Tắt nhạc nền">🎵</button>
+    </div>
+
+    <!-- Popup Message -->
+    <div class="popup-message" id="popupMessage"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <img src="https://i.postimg.cc/NLpmTGbY/image.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Doraemon_logo.svg/1200px-Doraemon_logo.svg.png'" alt="Doraemon Logo" class="doraemon-logo" id="loginDoraemonLogo">
+        
+        <div class="login-box">
+            <h1 style="color: #667eea; font-size: 2rem; margin-bottom: 1rem; font-family: 'Orbitron', monospace;">
+                🤖 DORAEMON SUPER CENTER
+            </h1>
+            <h2 style="color: #333; font-size: 1.2rem; margin-bottom: 1.5rem;">
+                Siêu Trung Tâm Điều Khiển Thế Kỷ 22
+            </h2>
+            
+            <label for="passwordInput" style="color: #333; font-weight: bold;">NHẬP MẬT KHẨU:</label>
+            <input type="password" id="passwordInput" class="password-input" placeholder="********" autocomplete="off">
+            <div id="warningMessage" style="color: red; margin-top: 1rem; opacity: 0; transition: opacity 0.3s;">
+                ❌ Mật khẩu không đúng! Hãy thử lại.
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(255,255,255,0.1); border-radius: 15px; border: 2px solid rgba(255,255,255,0.2);">
+                <h3 style="color: #333; margin-bottom: 1rem; font-weight: bold;">🎯 Câu Đố Từ Thế Kỷ 22</h3>
+                <p id="quizQuestion" style="color: #444; font-size: 1rem; margin-bottom: 1rem;">Đang tạo câu đố...</p>
+                <input type="text" id="quizAnswer" class="quiz-input" placeholder="Nhập đáp án để nhận mật khẩu">
+                <button id="newQuizBtn" class="control-btn" style="margin-top: 1rem; width: 100%;">
+                    🔄 Câu đố khác
+                </button>
+                <div id="quizFeedback" style="margin-top: 1rem; font-weight: bold; text-align: center;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div id="sciFiScreen" class="sci-fi-screen">
+        <div class="grid-overlay"></div>
+        
+        <div class="control-panel">
+            <!-- Chess Game Module -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">♔</div>
+                    <div class="module-title">CỜ VUA THÔNG MINH</div>
+                </div>
+                <div class="game-container">
+                    <div class="chess-board" id="chessBoard"></div>
+                    <div class="game-controls">
+                        <button class="control-btn" id="newChessGame">🔄 Ván mới</button>
+                        <button class="control-btn" id="undoMove">↶ Hoàn tác</button>
+                        <button class="control-btn" id="aiHint">💡 Gợi ý</button>
+                    </div>
+                    <div id="chessStatus" style="text-align: center; margin-top: 1rem; color: #00ff00; font-weight: bold;"></div>
+                </div>
+            </div>
+
+            <!-- Snake Game Module -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🐍</div>
+                    <div class="module-title">RẮN SĂN MỒI SIÊU TỐC</div>
+                </div>
+                <div class="game-container">
+                    <canvas class="snake-canvas" id="snakeCanvas" width="300" height="300"></canvas>
+                    <div class="game-controls">
+                        <button class="control-btn" id="startSnake">🎮 Bắt đầu</button>
+                        <button class="control-btn" id="pauseSnake">⏸️ Tạm dừng</button>
+                        <button class="control-btn" id="speedUp">⚡ Tăng tốc</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 1rem; color: #00ff00; font-weight: bold;">
+                        <span>Điểm: <span id="snakeScore">0</span></span>
+                        <span>Tốc độ: <span id="snakeSpeed">1</span></span>
+                        <span>Kỷ lục: <span id="snakeHighScore">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Game Module -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🧠</div>
+                    <div class="module-title">ĐỐ VUI DORAEMON</div>
+                </div>
+                <div class="game-container">
+                    <div class="quiz-question">
+                        <h3 style="margin-bottom: 1rem; color: #00ff00;">Câu hỏi về Doraemon:</h3>
+                        <p id="currentQuizQuestion">Đang tải câu hỏi...</p>
+                    </div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="game-controls">
+                        <button class="control-btn" id="nextQuiz">➡️ Câu tiếp</button>
+                        <button class="control-btn" id="hintQuiz">💡 Gợi ý</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 1rem; color: #00ff00; font-weight: bold;">
+                        <span>Điểm: <span id="quizScore">0</span></span>
+                        <span>Câu đúng: <span id="quizCorrect">0</span></span>
+                        <span>Chuỗi: <span id="quizStreak">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Terminal Module -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">💻</div>
+                    <div class="module-title">TERMINAL SIÊU CẤP</div>
+                </div>
+                <div class="super-terminal">
+                    <div class="terminal-header">
+                        <span style="color: #00ffff;">DORAEMON OS v22.0</span>
+                        <span style="color: #ffff00;">●</span>
+                        <span style="color: #00ff00;">ONLINE</span>
+                    </div>
+                    <div class="terminal-output" id="terminalOutput">
+                        <div style="color: #00ffff;">🤖 Chào mừng đến với Terminal Doraemon!</div>
+                        <div style="color: #ffff00;">💡 Gõ 'help' để xem danh sách lệnh</div>
+                        <div style="color: #00ff00;">📡 Hệ thống đã sẵn sàng...</div>
+                        <div style="color: #00ffff;">&gt; </div>
+                    </div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt">doraemon@future:~$</span>
+                        <input type="text" class="terminal-input" id="terminalInput" placeholder="Nhập lệnh...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Chat Module -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">💬</div>
+                    <div class="module-title">CHAT THÔNG MINH AI</div>
+                </div>
+                <div class="super-chat">
+                    <div class="chat-header">
+                        🤖 Trò chuyện với Doraemon AI
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message ai">
+                            🤖 Xin chào! Tôi là Doraemon AI. Tôi có thể giúp gì cho bạn?
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Hỏi Doraemon...">
+                        <button class="control-btn" id="sendMessage">Gửi</button>
+                        <button class="control-btn" id="voiceChat">🎤</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Data Dashboard -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">📊</div>
+                    <div class="module-title">BẢNG ĐIỀU KHIỂN DỮ LIỆU</div>
+                </div>
+                <div class="data-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="systemUptime">99.9%</div>
+                            <div class="stat-label">Thời gian hoạt động</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalGames">0</div>
+                            <div class="stat-label">Trò chơi đã chơi</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="aiResponses">0</div>
+                            <div class="stat-label">Phản hồi AI</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="systemLoad">42%</div>
+                            <div class="stat-label">Tải hệ thống</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chartContainer"></div>
+                    <div class="audio-visualizer" id="audioVisualizer"></div>
+                </div>
+            </div>
+
+            <!-- AI Image Generator -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🎨</div>
+                    <div class="module-title">AI TẠO ẢNH SIÊU CẤP</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem;">
+                        <textarea id="imagePrompt" placeholder="Mô tả hình ảnh bạn muốn tạo... (VD: 'con mèo robot xanh bay trên mây')" 
+                                  style="width: 100%; height: 80px; background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; resize: none; font-family: 'Inter', sans-serif;"></textarea>
+                        <div class="game-controls">
+                            <button class="control-btn" id="generateImage">🎨 Tạo ảnh AI</button>
+                            <button class="control-btn" id="randomPrompt">🎲 Prompt ngẫu nhiên</button>
+                            <button class="control-btn" id="saveImage">💾 Lưu ảnh</button>
+                        </div>
+                        <div id="imageResult" style="text-align: center; margin-top: 1rem; min-height: 200px; background: rgba(0,0,0,0.5); border-radius: 10px; padding: 1rem;">
+                            <div style="color: #00ff00;">🤖 Sẵn sàng tạo ảnh AI thần kỳ!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Code Generator -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">💻</div>
+                    <div class="module-title">AI VIẾT CODE THÔNG MINH</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem;">
+                        <input type="text" id="codePrompt" placeholder="Mô tả code bạn muốn (VD: 'tạo function tính giai thừa')" 
+                               style="width: 100%; background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <select id="codeLanguage" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 0.5rem; margin-bottom: 1rem;">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="java">Java</option>
+                        </select>
+                        <div class="game-controls">
+                            <button class="control-btn" id="generateCode">⚡ Tạo code</button>
+                            <button class="control-btn" id="explainCode">📚 Giải thích</button>
+                            <button class="control-btn" id="optimizeCode">🚀 Tối ưu</button>
+                        </div>
+                        <pre id="codeResult" style="background: rgba(0,0,0,0.9); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; height: 200px; overflow-y: auto; font-family: 'Roboto Mono', monospace;">// Code AI sẽ xuất hiện ở đây...
+console.log("Doraemon AI Code Generator ready! 🤖");</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Music Generator -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🎵</div>
+                    <div class="module-title">AI SÁNG TÁC NHẠC</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <select id="musicGenre" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <option value="pop">Pop</option>
+                                <option value="rock">Rock</option>
+                                <option value="jazz">Jazz</option>
+                                <option value="classical">Classical</option>
+                                <option value="electronic">Electronic</option>
+                                <option value="lofi">Lo-fi</option>
+                            </select>
+                            <select id="musicMood" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <option value="happy">Vui vẻ</option>
+                                <option value="sad">Buồn</option>
+                                <option value="energetic">Năng động</option>
+                                <option value="peaceful">Yên bình</option>
+                                <option value="mysterious">Bí ẩn</option>
+                            </select>
+                        </div>
+                        <div class="game-controls">
+                            <button class="control-btn" id="generateMusic">🎵 Tạo nhạc</button>
+                            <button class="control-btn" id="playMusic">▶️ Phát</button>
+                            <button class="control-btn" id="downloadMusic">📥 Tải xuống</button>
+                        </div>
+                        <div id="musicVisualizer" style="height: 100px; background: rgba(0,0,0,0.8); border: 2px solid #00ff00; border-radius: 10px; margin-top: 1rem; display: flex; align-items: end; gap: 2px; padding: 1rem;">
+                            <!-- Music bars will be generated here -->
+                        </div>
+                        <div id="musicInfo" style="color: #00ff00; text-align: center; margin-top: 1rem;">
+                            🎼 Sẵn sàng sáng tác nhạc AI!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Story Writer -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">📝</div>
+                    <div class="module-title">AI VIẾT TRUYỆN SÁNG TẠO</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem;">
+                        <input type="text" id="storyTopic" placeholder="Chủ đề truyện (VD: 'cuộc phiêu lưu của Nobita')" 
+                               style="width: 100%; background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <select id="storyGenre" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <option value="adventure">Phiêu lưu</option>
+                                <option value="fantasy">Viễn tưởng</option>
+                                <option value="comedy">Hài hước</option>
+                                <option value="drama">Chính kịch</option>
+                                <option value="mystery">Bí ẩn</option>
+                            </select>
+                            <select id="storyLength" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <option value="short">Ngắn (50 từ)</option>
+                                <option value="medium">Trung bình (150 từ)</option>
+                                <option value="long">Dài (300 từ)</option>
+                            </select>
+                        </div>
+                        <div class="game-controls">
+                            <button class="control-btn" id="generateStory">📖 Viết truyện</button>
+                            <button class="control-btn" id="continueStory">➡️ Tiếp tục</button>
+                            <button class="control-btn" id="readStory">🔊 Đọc to</button>
+                        </div>
+                        <div id="storyResult" style="background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; height: 200px; overflow-y: auto; margin-top: 1rem; line-height: 1.6;">
+                            📚 AI sẽ viết truyện tuyệt vời cho bạn...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virtual Doraemon Pet -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🤖</div>
+                    <div class="module-title">DORAEMON ẢO THÔNG MINH</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem; text-align: center;">
+                        <div id="virtualDoraemon" style="width: 200px; height: 200px; background: linear-gradient(135deg, #00aaff, #0088cc); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem; border: 5px solid #00ff00; box-shadow: 0 0 20px rgba(0,255,0,0.5); animation: float 3s ease-in-out infinite;">
+                            🤖
+                        </div>
+                        <div id="doraemonMood" style="color: #00ff00; font-size: 1.2rem; margin-bottom: 1rem; font-weight: bold;">
+                            Trạng thái: 😊 Vui vẻ
+                        </div>
+                        <div id="doraemonStats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                            <div style="background: rgba(0,255,0,0.1); border: 1px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <div style="color: #00ff00;">Năng lượng</div>
+                                <div id="doraemonEnergy" style="color: #ffff00; font-weight: bold;">100%</div>
+                            </div>
+                            <div style="background: rgba(0,255,0,0.1); border: 1px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <div style="color: #00ff00;">Hạnh phúc</div>
+                                <div id="doraemonHappiness" style="color: #ffff00; font-weight: bold;">100%</div>
+                            </div>
+                            <div style="background: rgba(0,255,0,0.1); border: 1px solid #00ff00; border-radius: 10px; padding: 0.5rem;">
+                                <div style="color: #00ff00;">Thông minh</div>
+                                <div id="doraemonIntelligence" style="color: #ffff00; font-weight: bold;">100%</div>
+                            </div>
+                        </div>
+                        <div class="game-controls">
+                            <button class="control-btn" id="feedDoraemon">🍪 Cho ăn</button>
+                            <button class="control-btn" id="playWithDoraemon">🎮 Chơi</button>
+                            <button class="control-btn" id="teachDoraemon">📚 Dạy học</button>
+                        </div>
+                        <div id="doraemonSays" style="background: rgba(0,255,0,0.1); border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; margin-top: 1rem; color: #00ff00;">
+                            "Xin chào! Tôi là Doraemon ảo của bạn! Hãy chăm sóc tôi nhé! 🤖💙"
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Mini Games Generator -->
+            <div class="control-module">
+                <div class="module-header">
+                    <div class="module-icon">🎮</div>
+                    <div class="module-title">AI TẠO GAME MINI</div>
+                </div>
+                <div class="game-container">
+                    <div style="padding: 1rem;">
+                        <input type="text" id="gameIdea" placeholder="Ý tưởng game (VD: 'bắn alien', 'đua xe', 'giải đố')" 
+                               style="width: 100%; background: rgba(0,0,0,0.8); color: #00ff00; border: 2px solid #00ff00; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <div class="game-controls">
+                            <button class="control-btn" id="generateGame">🚀 Tạo game</button>
+                            <button class="control-btn" id="randomGameIdea">🎲 Ý tưởng ngẫu nhiên</button>
+                            <button class="control-btn" id="playGeneratedGame">▶️ Chơi game</button>
+                        </div>
+                        <canvas id="generatedGameCanvas" width="300" height="200" style="border: 2px solid #00ff00; border-radius: 10px; background: #000; margin-top: 1rem; display: block; margin-left: auto; margin-right: auto;"></canvas>
+                        <div id="gameInstructions" style="color: #00ff00; text-align: center; margin-top: 1rem; background: rgba(0,255,0,0.1); border-radius: 10px; padding: 1rem;">
+                            🎮 AI sẽ tạo game mini theo ý tưởng của bạn!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Easter Egg -->
+    <div class="easter-egg" id="easterEgg" title="Bí mật từ thế kỷ 22..."></div>
+
+    <script>
+        // Global Variables
+        let soundEnabled = true;
+        let musicEnabled = true;
+        let gameStats = {
+            totalGames: 0,
+            aiResponses: 0,
+            systemLoad: 42
+        };
+
+        // Sound Effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function createBeep(frequency = 800, duration = 200) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+        }
+
+        function showPopup(message, type = 'success') {
+            const popup = document.getElementById('popupMessage');
+            popup.textContent = message;
+            popup.style.display = 'block';
+            
+            if (type === 'success') {
+                createBeep(1000, 300);
+            } else if (type === 'error') {
+                createBeep(400, 500);
+            }
+            
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 3000);
+        }
+
+        // Digital Rain Effect
+        function initDigitalRain() {
+            const canvas = document.getElementById('digitalRain');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = 'ドラえもん0123456789ABCDEF';
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            
+            for (let i = 0; i < columns; i++) {
+                drops[i] = 1;
+            }
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#00ff00';
+                ctx.font = fontSize + 'px monospace';
+                
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(draw, 50);
+        }
+
+        // Chess Game Logic
+        class ChessGame {
+            constructor() {
+                this.board = this.initializeBoard();
+                this.currentPlayer = 'white';
+                this.selectedSquare = null;
+                this.gameHistory = [];
+                this.isGameOver = false;
+                this.initializeUI();
+            }
+
+            initializeBoard() {
+                const board = Array(8).fill(null).map(() => Array(8).fill(null));
+                
+                // Setup pieces
+                const pieces = {
+                    'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+                    'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
+                };
+                
+                // Black pieces
+                board[0] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+                board[1] = Array(8).fill('p');
+                
+                // White pieces
+                board[6] = Array(8).fill('P');
+                board[7] = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+                
+                return board;
+            }
+
+            initializeUI() {
+                const chessBoard = document.getElementById('chessBoard');
+                chessBoard.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `chess-square ${(row + col) % 2 === 0 ? 'white' : 'black'}`;
+                        square.dataset.row = row;
+                        square.dataset.col = col;
+                        
+                        const piece = this.board[row][col];
+                        if (piece) {
+                            const pieces = {
+                                'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+                                'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
+                            };
+                            square.textContent = pieces[piece];
+                        }
+                        
+                        square.addEventListener('click', (e) => this.handleSquareClick(e));
+                        chessBoard.appendChild(square);
+                    }
+                }
+                
+                this.updateStatus();
+            }
+
+            handleSquareClick(e) {
+                if (this.isGameOver) return;
+                
+                const row = parseInt(e.target.dataset.row);
+                const col = parseInt(e.target.dataset.col);
+                
+                if (this.selectedSquare) {
+                    if (this.selectedSquare.row === row && this.selectedSquare.col === col) {
+                        // Deselect
+                        this.clearSelection();
+                        return;
+                    }
+                    
+                    // Try to move
+                    if (this.isValidMove(this.selectedSquare.row, this.selectedSquare.col, row, col)) {
+                        this.makeMove(this.selectedSquare.row, this.selectedSquare.col, row, col);
+                        this.clearSelection();
+                        
+                        if (this.currentPlayer === 'black') {
+                            setTimeout(() => this.makeAIMove(), 1000);
+                        }
+                    } else {
+                        this.selectSquare(row, col);
+                    }
+                } else {
+                    this.selectSquare(row, col);
+                }
+            }
+
+            selectSquare(row, col) {
+                const piece = this.board[row][col];
+                if (!piece) return;
+                
+                const isWhitePiece = piece === piece.toUpperCase();
+                if ((this.currentPlayer === 'white' && !isWhitePiece) || 
+                    (this.currentPlayer === 'black' && isWhitePiece)) {
+                    return;
+                }
+                
+                this.clearSelection();
+                this.selectedSquare = { row, col };
+                
+                const square = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                square.classList.add('selected');
+                
+                this.highlightPossibleMoves(row, col);
+            }
+
+            clearSelection() {
+                document.querySelectorAll('.chess-square').forEach(square => {
+                    square.classList.remove('selected', 'possible-move');
+                });
+                this.selectedSquare = null;
+            }
+
+            highlightPossibleMoves(row, col) {
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        if (this.isValidMove(row, col, r, c)) {
+                            const square = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+                            square.classList.add('possible-move');
+                        }
+                    }
+                }
+            }
+
+            isValidMove(fromRow, fromCol, toRow, toCol) {
+                // Basic validation
+                if (toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8) return false;
+                
+                const piece = this.board[fromRow][fromCol];
+                const target = this.board[toRow][toCol];
+                
+                if (!piece) return false;
+                
+                // Can't capture own piece
+                if (target) {
+                    const isFromWhite = piece === piece.toUpperCase();
+                    const isTargetWhite = target === target.toUpperCase();
+                    if (isFromWhite === isTargetWhite) return false;
+                }
+                
+                // Simple movement rules (can be expanded)
+                const rowDiff = Math.abs(toRow - fromRow);
+                const colDiff = Math.abs(toCol - fromCol);
+                
+                switch (piece.toLowerCase()) {
+                    case 'p': // Pawn
+                        const isWhite = piece === piece.toUpperCase();
+                        const direction = isWhite ? -1 : 1;
+                        const startRow = isWhite ? 6 : 1;
+                        
+                        if (colDiff === 0) { // Forward move
+                            if (target) return false; // Can't capture forward
+                            if (toRow === fromRow + direction) return true;
+                            if (fromRow === startRow && toRow === fromRow + 2 * direction && !this.board[fromRow + direction][fromCol]) return true;
+                        } else if (colDiff === 1 && rowDiff === 1) { // Diagonal capture
+                            return target && toRow === fromRow + direction;
+                        }
+                        return false;
+                        
+                    case 'r': // Rook
+                        return (rowDiff === 0 || colDiff === 0) && this.isPathClear(fromRow, fromCol, toRow, toCol);
+                        
+                    case 'n': // Knight
+                        return (rowDiff === 2 && colDiff === 1) || (rowDiff === 1 && colDiff === 2);
+                        
+                    case 'b': // Bishop
+                        return rowDiff === colDiff && this.isPathClear(fromRow, fromCol, toRow, toCol);
+                        
+                    case 'q': // Queen
+                        return (rowDiff === 0 || colDiff === 0 || rowDiff === colDiff) && this.isPathClear(fromRow, fromCol, toRow, toCol);
+                        
+                    case 'k': // King
+                        return rowDiff <= 1 && colDiff <= 1;
+                }
+                
+                return false;
+            }
+
+            isPathClear(fromRow, fromCol, toRow, toCol) {
+                const rowStep = toRow > fromRow ? 1 : toRow < fromRow ? -1 : 0;
+                const colStep = toCol > fromCol ? 1 : toCol < fromCol ? -1 : 0;
+                
+                let currentRow = fromRow + rowStep;
+                let currentCol = fromCol + colStep;
+                
+                while (currentRow !== toRow || currentCol !== toCol) {
+                    if (this.board[currentRow][currentCol]) return false;
+                    currentRow += rowStep;
+                    currentCol += colStep;
+                }
+                
+                return true;
+            }
+
+            makeMove(fromRow, fromCol, toRow, toCol) {
+                const piece = this.board[fromRow][fromCol];
+                const capturedPiece = this.board[toRow][toCol];
+                
+                this.gameHistory.push({
+                    from: { row: fromRow, col: fromCol },
+                    to: { row: toRow, col: toCol },
+                    piece: piece,
+                    captured: capturedPiece
+                });
+                
+                this.board[toRow][toCol] = piece;
+                this.board[fromRow][fromCol] = null;
+                
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.initializeUI();
+                
+                if (capturedPiece) {
+                    createBeep(600, 300);
+                    showPopup(`Bắt được ${capturedPiece}!`);
+                } else {
+                    createBeep(800, 150);
+                }
+                
+                gameStats.totalGames++;
+                updateStats();
+            }
+
+            makeAIMove() {
+                // Simple AI: random valid move
+                const validMoves = [];
+                
+                for (let fromRow = 0; fromRow < 8; fromRow++) {
+                    for (let fromCol = 0; fromCol < 8; fromCol++) {
+                        const piece = this.board[fromRow][fromCol];
+                        if (piece && piece === piece.toLowerCase()) { // Black piece
+                            for (let toRow = 0; toRow < 8; toRow++) {
+                                for (let toCol = 0; toCol < 8; toCol++) {
+                                    if (this.isValidMove(fromRow, fromCol, toRow, toCol)) {
+                                        validMoves.push({ fromRow, fromCol, toRow, toCol });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if (validMoves.length > 0) {
+                    const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+                    this.makeMove(randomMove.fromRow, randomMove.fromCol, randomMove.toRow, randomMove.toCol);
+                }
+            }
+
+            newGame() {
+                this.board = this.initializeBoard();
+                this.currentPlayer = 'white';
+                this.selectedSquare = null;
+                this.gameHistory = [];
+                this.isGameOver = false;
+                this.initializeUI();
+                showPopup('Ván cờ mới đã bắt đầu!', 'success');
+            }
+
+            undoMove() {
+                if (this.gameHistory.length === 0) return;
+                
+                const lastMove = this.gameHistory.pop();
+                this.board[lastMove.from.row][lastMove.from.col] = lastMove.piece;
+                this.board[lastMove.to.row][lastMove.to.col] = lastMove.captured;
+                
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.initializeUI();
+                showPopup('Đã hoàn tác nước đi!', 'success');
+            }
+
+            getAIHint() {
+                // Simple hint system
+                const hints = [
+                    "Hãy bảo vệ vua của bạn!",
+                    "Thử kiểm soát trung tâm bàn cờ",
+                    "Phát triển các quân của bạn ra ngoài",
+                    "Tìm cơ hội tấn công quân địch",
+                    "Nhập thành để bảo vệ vua"
+                ];
+                
+                const randomHint = hints[Math.floor(Math.random() * hints.length)];
+                showPopup(`💡 Gợi ý: ${randomHint}`, 'success');
+            }
+
+            updateStatus() {
+                const status = document.getElementById('chessStatus');
+                status.textContent = `Lượt: ${this.currentPlayer === 'white' ? 'Trắng' : 'Đen'}`;
+            }
+        }
+
+        // Snake Game Logic
+        class SnakeGame {
+            constructor() {
+                this.canvas = document.getElementById('snakeCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.tileSize = 15;
+                this.tileCount = this.canvas.width / this.tileSize;
+                
+                this.snake = [{ x: 10, y: 10 }];
+                this.food = this.generateFood();
+                this.direction = { x: 0, y: 0 };
+                this.score = 0;
+                this.speed = 1;
+                this.gameRunning = false;
+                this.gameLoop = null;
+                
+                this.setupControls();
+            }
+
+            setupControls() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.gameRunning) return;
+                    
+                    switch (e.key) {
+                        case 'ArrowUp':
+                            if (this.direction.y === 0) {
+                                this.direction = { x: 0, y: -1 };
+                            }
+                            break;
+                        case 'ArrowDown':
+                            if (this.direction.y === 0) {
+                                this.direction = { x: 0, y: 1 };
+                            }
+                            break;
+                        case 'ArrowLeft':
+                            if (this.direction.x === 0) {
+                                this.direction = { x: -1, y: 0 };
+                            }
+                            break;
+                        case 'ArrowRight':
+                            if (this.direction.x === 0) {
+                                this.direction = { x: 1, y: 0 };
+                            }
+                            break;
+                    }
+                });
+            }
+
+            generateFood() {
+                return {
+                    x: Math.floor(Math.random() * this.tileCount),
+                    y: Math.floor(Math.random() * this.tileCount)
+                };
+            }
+
+            start() {
+                if (this.gameRunning) return;
+                
+                this.gameRunning = true;
+                this.direction = { x: 1, y: 0 };
+                
+                this.gameLoop = setInterval(() => {
+                    this.update();
+                    this.draw();
+                }, 200 / this.speed);
+                
+                showPopup('Rắn săn mồi bắt đầu! Dùng phím mũi tên để điều khiển', 'success');
+            }
+
+            pause() {
+                this.gameRunning = !this.gameRunning;
+                
+                if (this.gameRunning) {
+                    this.gameLoop = setInterval(() => {
+                        this.update();
+                        this.draw();
+                    }, 200 / this.speed);
+                    showPopup('Tiếp tục trò chơi!', 'success');
+                } else {
+                    clearInterval(this.gameLoop);
+                    showPopup('Tạm dừng trò chơi!', 'success');
+                }
+            }
+
+            speedUp() {
+                this.speed = Math.min(this.speed + 0.5, 5);
+                document.getElementById('snakeSpeed').textContent = this.speed.toFixed(1);
+                
+                if (this.gameRunning) {
+                    clearInterval(this.gameLoop);
+                    this.gameLoop = setInterval(() => {
+                        this.update();
+                        this.draw();
+                    }, 200 / this.speed);
+                }
+                
+                showPopup(`Tốc độ tăng lên ${this.speed.toFixed(1)}x!`, 'success');
+            }
+
+            update() {
+                if (!this.gameRunning) return;
+                
+                const head = { x: this.snake[0].x + this.direction.x, y: this.snake[0].y + this.direction.y };
+                
+                // Check wall collision
+                if (head.x < 0 || head.x >= this.tileCount || head.y < 0 || head.y >= this.tileCount) {
+                    this.gameOver();
+                    return;
+                }
+                
+                // Check self collision
+                if (this.snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+                    this.gameOver();
+                    return;
+                }
+                
+                this.snake.unshift(head);
+                
+                // Check food collision
+                if (head.x === this.food.x && head.y === this.food.y) {
+                    this.score += 10 * this.speed;
+                    this.food = this.generateFood();
+                    createBeep(1000, 200);
+                    
+                    // Avoid food spawning on snake
+                    while (this.snake.some(segment => segment.x === this.food.x && segment.y === this.food.y)) {
+                        this.food = this.generateFood();
+                    }
+                } else {
+                    this.snake.pop();
+                }
+                
+                document.getElementById('snakeScore').textContent = this.score;
+                
+                // Update high score
+                const highScore = localStorage.getItem('snakeHighScore') || 0;
+                if (this.score > highScore) {
+                    localStorage.setItem('snakeHighScore', this.score);
+                    document.getElementById('snakeHighScore').textContent = this.score;
+                }
+            }
+
+            draw() {
+                // Clear canvas
+                this.ctx.fillStyle = '#000';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw snake
+                this.ctx.fillStyle = '#00ff00';
+                this.snake.forEach((segment, index) => {
+                    if (index === 0) {
+                        // Snake head
+                        this.ctx.fillStyle = '#00ffff';
+                    } else {
+                        this.ctx.fillStyle = '#00ff00';
+                    }
+                    this.ctx.fillRect(segment.x * this.tileSize, segment.y * this.tileSize, this.tileSize - 2, this.tileSize - 2);
+                });
+                
+                // Draw food
+                this.ctx.fillStyle = '#ff0000';
+                this.ctx.fillRect(this.food.x * this.tileSize, this.food.y * this.tileSize, this.tileSize - 2, this.tileSize - 2);
+                
+                // Draw grid
+                this.ctx.strokeStyle = '#333';
+                this.ctx.lineWidth = 1;
+                for (let i = 0; i <= this.tileCount; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * this.tileSize, 0);
+                    this.ctx.lineTo(i * this.tileSize, this.canvas.height);
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, i * this.tileSize);
+                    this.ctx.lineTo(this.canvas.width, i * this.tileSize);
+                    this.ctx.stroke();
+                }
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                clearInterval(this.gameLoop);
+                
+                createBeep(300, 1000);
+                showPopup(`Game Over! Điểm số: ${this.score}`, 'error');
+                
+                // Reset game
+                setTimeout(() => {
+                    this.snake = [{ x: 10, y: 10 }];
+                    this.food = this.generateFood();
+                    this.direction = { x: 0, y: 0 };
+                    this.score = 0;
+                    this.speed = 1;
+                    document.getElementById('snakeScore').textContent = this.score;
+                    document.getElementById('snakeSpeed').textContent = this.speed;
+                    this.draw();
+                }, 2000);
+                
+                gameStats.totalGames++;
+                updateStats();
+            }
+        }
+
+        // Quiz Game Logic
+        class QuizGame {
+            constructor() {
+                this.questions = [
+                    {
+                        question: "Doraemon đến từ thế kỷ nào?",
+                        options: ["Thế kỷ 21", "Thế kỷ 22", "Thế kỷ 23", "Thế kỷ 20"],
+                        correct: 1,
+                        hint: "Doraemon là robot mèo máy từ tương lai xa"
+                    },
+                    {
+                        question: "Bánh donut yêu thích của Doraemon có tên gọi khác là gì?",
+                        options: ["Taiyaki", "Dorayaki", "Mochi", "Dango"],
+                        correct: 1,
+                        hint: "Tên bánh này có chứa một phần tên của Doraemon"
+                    },
+                    {
+                        question: "Nobita học lớp mấy?",
+                        options: ["Lớp 4", "Lớp 5", "Lớp 6", "Lớp 3"],
+                        correct: 1,
+                        hint: "Nobita là học sinh tiểu học"
+                    },
+                    {
+                        question: "Tên thật của Jaian là gì?",
+                        options: ["Takeshi Goda", "Hidetoshi Dekisugi", "Suneo Honekawa", "Nobita Nobi"],
+                        correct: 0,
+                        hint: "Jaian chỉ là biệt danh, tên thật của cậu ta khá bình thường"
+                    },
+                    {
+                        question: "Shizuka thích hoạt động gì nhất?",
+                        options: ["Đọc sách", "Tắm", "Chơi đàn", "Nấu ăn"],
+                        correct: 1,
+                        hint: "Đây là hoạt động mà Nobita thường 'tình cờ' làm phiền Shizuka"
+                    },
+                    {
+                        question: "Bảo bối nào giúp Doraemon di chuyển giữa các địa điểm?",
+                        options: ["Cửa thần kỳ", "Máy bay tre", "Thảm bay", "Giày tăng tốc"],
+                        correct: 0,
+                        hint: "Đây là một trong những bảo bối phổ biến nhất của Doraemon"
+                    },
+                    {
+                        question: "Ai là người bạn giỏi nhất lớp của Nobita?",
+                        options: ["Jaian", "Suneo", "Dekisugi", "Shizuka"],
+                        correct: 2,
+                        hint: "Người này rất thông minh và luôn giúp đỡ bạn bè"
+                    },
+                    {
+                        question: "Doraemon sợ loài động vật nào nhất?",
+                        options: ["Chó", "Chuột", "Mèo", "Rắn"],
+                        correct: 1,
+                        hint: "Đây là lý do tại sao tai của Doraemon bị mất"
+                    }
+                ];
+                
+                this.currentQuestion = 0;
+                this.score = 0;
+                this.correctAnswers = 0;
+                this.streak = 0;
+                this.maxStreak = 0;
+                
+                this.loadQuestion();
+            }
+
+            loadQuestion() {
+                if (this.currentQuestion >= this.questions.length) {
+                    this.currentQuestion = 0; // Reset to beginning
+                }
+                
+                const question = this.questions[this.currentQuestion];
+                document.getElementById('currentQuizQuestion').textContent = question.question;
+                
+                const optionsContainer = document.getElementById('quizOptions');
+                optionsContainer.innerHTML = '';
+                
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'quiz-option';
+                    button.textContent = option;
+                    button.addEventListener('click', () => this.selectOption(index));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            selectOption(selectedIndex) {
+                const question = this.questions[this.currentQuestion];
+                const options = document.querySelectorAll('.quiz-option');
+                
+                // Disable all options
+                options.forEach(option => option.style.pointerEvents = 'none');
+                
+                if (selectedIndex === question.correct) {
+                    // Correct answer
+                    options[selectedIndex].classList.add('correct');
+                    this.score += 10 + (this.streak * 2);
+                    this.correctAnswers++;
+                    this.streak++;
+                    this.maxStreak = Math.max(this.maxStreak, this.streak);
+                    
+                    createBeep(1200, 300);
+                    showPopup('🎉 Chính xác! +' + (10 + (this.streak - 1) * 2) + ' điểm', 'success');
+                } else {
+                    // Wrong answer
+                    options[selectedIndex].classList.add('wrong');
+                    options[question.correct].classList.add('correct');
+                    this.streak = 0;
+                    
+                    createBeep(400, 500);
+                    showPopup('❌ Sai rồi! Đáp án đúng là: ' + question.options[question.correct], 'error');
+                }
+                
+                // Update stats
+                document.getElementById('quizScore').textContent = this.score;
+                document.getElementById('quizCorrect').textContent = this.correctAnswers;
+                document.getElementById('quizStreak').textContent = this.streak;
+                
+                // Auto next question after 2 seconds
+                setTimeout(() => {
+                    this.nextQuestion();
+                }, 2000);
+            }
+
+            nextQuestion() {
+                this.currentQuestion++;
+                this.loadQuestion();
+                gameStats.totalGames++;
+                updateStats();
+            }
+
+            showHint() {
+                const question = this.questions[this.currentQuestion];
+                showPopup('💡 Gợi ý: ' + question.hint, 'success');
+            }
+        }
+
+        // Enhanced Terminal System
+        class SuperTerminal {
+            constructor() {
+                this.output = document.getElementById('terminalOutput');
+                this.input = document.getElementById('terminalInput');
+                this.commandHistory = [];
+                this.historyIndex = -1;
+                
+                this.commands = {
+                    'help': 'Hiển thị danh sách lệnh',
+                    'clear': 'Xóa màn hình terminal',
+                    'status': 'Hiển thị trạng thái hệ thống',
+                    'info': 'Thông tin về hệ thống',
+                    'games': 'Hiển thị thống kê trò chơi',
+                    'time': 'Hiển thị thời gian hiện tại',
+                    'weather': 'Dự báo thời tiết (giả lập)',
+                    'quote': 'Hiển thị câu nói hay',
+                    'matrix': 'Hiệu ứng Matrix',
+                    'music': 'Điều khiển nhạc nền',
+                    'sound': 'Điều khiển âm thanh',
+                    'ai': 'Trò chuyện với AI',
+                    'calc': 'Máy tính đơn giản',
+                    'random': 'Số ngẫu nhiên',
+                    'joke': 'Câu đùa Doraemon',
+                    'riddle': 'Câu đố thú vị',
+                    'fortune': 'Xem vận may',
+                    'system-scan': 'Quét hệ thống',
+                    'hack-mode': 'Chế độ hacker (Easter egg)',
+                    'doraemon-call': 'Gọi Doraemon',
+                    'time-machine': 'Máy thời gian',
+                    'gadget': 'Bảo bối ngẫu nhiên'
+                };
+                
+                this.setupEvents();
+            }
+
+            setupEvents() {
+                this.input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        const command = this.input.value.trim();
+                        if (command) {
+                            this.executeCommand(command);
+                            this.commandHistory.push(command);
+                            this.historyIndex = this.commandHistory.length;
+                        }
+                        this.input.value = '';
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (this.historyIndex > 0) {
+                            this.historyIndex--;
+                            this.input.value = this.commandHistory[this.historyIndex];
+                        }
+                    } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (this.historyIndex < this.commandHistory.length - 1) {
+                            this.historyIndex++;
+                            this.input.value = this.commandHistory[this.historyIndex];
+                        } else {
+                            this.historyIndex = this.commandHistory.length;
+                            this.input.value = '';
+                        }
+                    }
+                });
+            }
+
+            executeCommand(command) {
+                this.addLine(`<span style="color: #00ffff;">doraemon@future:~$</span> ${command}`);
+                
+                const parts = command.toLowerCase().split(' ');
+                const cmd = parts[0];
+                const args = parts.slice(1);
+                
+                switch (cmd) {
+                    case 'help':
+                        this.showHelp();
+                        break;
+                    case 'clear':
+                        this.clear();
+                        return;
+                    case 'status':
+                        this.showStatus();
+                        break;
+                    case 'info':
+                        this.showInfo();
+                        break;
+                    case 'games':
+                        this.showGameStats();
+                        break;
+                    case 'time':
+                        this.showTime();
+                        break;
+                    case 'weather':
+                        this.showWeather();
+                        break;
+                    case 'quote':
+                        this.showQuote();
+                        break;
+                    case 'matrix':
+                        this.matrixEffect();
+                        break;
+                    case 'music':
+                        this.controlMusic(args[0]);
+                        break;
+                    case 'sound':
+                        this.controlSound(args[0]);
+                        break;
+                    case 'ai':
+                        this.aiChat(args.join(' '));
+                        break;
+                    case 'calc':
+                        this.calculate(args.join(' '));
+                        break;
+                    case 'random':
+                        this.randomNumber(args[0], args[1]);
+                        break;
+                    case 'joke':
+                        this.showJoke();
+                        break;
+                    case 'riddle':
+                        this.showRiddle();
+                        break;
+                    case 'fortune':
+                        this.showFortune();
+                        break;
+                    case 'system-scan':
+                        this.systemScan();
+                        break;
+                    case 'hack-mode':
+                        this.hackMode();
+                        break;
+                    case 'doraemon-call':
+                        this.doraemonCall();
+                        break;
+                    case 'time-machine':
+                        this.timeMachine(args.join(' '));
+                        break;
+                    case 'gadget':
+                        this.randomGadget();
+                        break;
+                    default:
+                        this.addLine(`<span style="color: #ff0000;">Lệnh không tồn tại: ${cmd}</span>`);
+                        this.addLine(`<span style="color: #ffff00;">Gõ 'help' để xem danh sách lệnh</span>`);
+                }
+                
+                this.scrollToBottom();
+                createBeep(800, 100);
+            }
+
+            addLine(text) {
+                const line = document.createElement('div');
+                line.innerHTML = text;
+                this.output.appendChild(line);
+            }
+
+            scrollToBottom() {
+                this.output.scrollTop = this.output.scrollHeight;
+            }
+
+            clear() {
+                this.output.innerHTML = '';
+                this.addLine('<span style="color: #00ffff;">🤖 Terminal đã được xóa sạch!</span>');
+                this.addLine('<span style="color: #ffff00;">💡 Gõ "help" để xem danh sách lệnh</span>');
+                this.addLine('<span style="color: #00ffff;">&gt; </span>');
+            }
+
+            showHelp() {
+                this.addLine('<span style="color: #00ff00;">📋 DANH SÁCH LỆNH DORAEMON TERMINAL</span>');
+                this.addLine('<span style="color: #00ff00;">=====================================</span>');
+                
+                Object.entries(this.commands).forEach(([cmd, desc]) => {
+                    this.addLine(`<span style="color: #00ffff;">${cmd.padEnd(15)}</span> - ${desc}`);
+                });
+                
+                this.addLine('<span style="color: #ffff00;">💡 Dùng phím ↑↓ để xem lại lệnh cũ</span>');
+            }
+
+            showStatus() {
+                this.addLine('<span style="color: #00ff00;">🔍 TRẠNG THÁI HỆ THỐNG</span>');
+                this.addLine(`<span style="color: #00ffff;">Thời gian hoạt động:</span> ${Math.floor(Math.random() * 99) + 1}%`);
+                this.addLine(`<span style="color: #00ffff;">Tải CPU:</span> ${Math.floor(Math.random() * 50) + 10}%`);
+                this.addLine(`<span style="color: #00ffff;">Bộ nhớ:</span> ${Math.floor(Math.random() * 30) + 40}% đã sử dụng`);
+                this.addLine(`<span style="color: #00ffff;">Kết nối mạng:</span> <span style="color: #00ff00;">Ổn định</span>`);
+                this.addLine(`<span style="color: #00ffff;">Trò chơi đã chơi:</span> ${gameStats.totalGames}`);
+            }
+
+            showInfo() {
+                this.addLine('<span style="color: #00ff00;">ℹ️ THÔNG TIN HỆ THỐNG</span>');
+                this.addLine('<span style="color: #00ffff;">Tên:</span> Doraemon Super Center');
+                this.addLine('<span style="color: #00ffff;">Phiên bản:</span> v22.0 (Thế kỷ 22 Edition)');
+                this.addLine('<span style="color: #00ffff;">Công nghệ:</span> HTML5, CSS3, JavaScript ES6+');
+                this.addLine('<span style="color: #00ffff;">Tính năng:</span> Cờ vua AI, Rắn săn mồi, Đố vui, Chat AI');
+                this.addLine('<span style="color: #00ffff;">Tác giả:</span> Doraemon & Friends');
+            }
+
+            showGameStats() {
+                this.addLine('<span style="color: #00ff00;">🎮 THỐNG KÊ TRÒ CHƠI</span>');
+                this.addLine(`<span style="color: #00ffff;">Tổng số trò chơi:</span> ${gameStats.totalGames}`);
+                this.addLine(`<span style="color: #00ffff;">Điểm cờ vua cao nhất:</span> Chưa có dữ liệu`);
+                this.addLine(`<span style="color: #00ffff;">Điểm rắn săn mồi:</span> ${localStorage.getItem('snakeHighScore') || 0}`);
+                this.addLine(`<span style="color: #00ffff;">Câu đố đã giải:</span> ${document.getElementById('quizCorrect').textContent}`);
+            }
+
+            showTime() {
+                const now = new Date();
+                this.addLine('<span style="color: #00ff00;">🕒 THỜI GIAN</span>');
+                this.addLine(`<span style="color: #00ffff;">Hiện tại:</span> ${now.toLocaleString('vi-VN')}`);
+                this.addLine(`<span style="color: #00ffff;">Timestamp:</span> ${now.getTime()}`);
+                this.addLine(`<span style="color: #00ffff;">Thế kỷ 22:</span> ${new Date(now.getTime() + 100 * 365 * 24 * 60 * 60 * 1000).getFullYear()}`);
+            }
+
+            showWeather() {
+                const conditions = ['Nắng đẹp', 'Mưa nhẹ', 'Có mây', 'Nắng gắt', 'Mát mẻ'];
+                const temps = [22, 25, 28, 31, 19];
+                const random = Math.floor(Math.random() * conditions.length);
+                
+                this.addLine('<span style="color: #00ff00;">🌤️ DỰ BÁO THỜI TIẾT</span>');
+                this.addLine(`<span style="color: #00ffff;">Hôm nay:</span> ${conditions[random]}`);
+                this.addLine(`<span style="color: #00ffff;">Nhiệt độ:</span> ${temps[random]}°C`);
+                this.addLine(`<span style="color: #00ffff;">Độ ẩm:</span> ${Math.floor(Math.random() * 30) + 60}%`);
+            }
+
+            showQuote() {
+                const quotes = [
+                    "Tương lai không phải là thứ gì đó xảy ra với bạn, mà là thứ bạn tự tạo ra.",
+                    "Hạnh phúc không phải ở đích đến, mà ở trong hành trình.",
+                    "Mỗi ngày là một cơ hội mới để trở thành phiên bản tốt hơn của chính mình.",
+                    "Bảo bối tốt nhất của Doraemon là tình bạn và lòng tốt.",
+                    "Đừng bao giờ từ bỏ giấc mơ, hãy từ bỏ thói quen cản trở giấc mơ."
+                ];
+                
+                const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+                this.addLine('<span style="color: #00ff00;">💭 CÂU NÓI HAY</span>');
+                this.addLine(`<span style="color: #ffff00;">"${randomQuote}"</span>`);
+            }
+
+            matrixEffect() {
+                this.addLine('<span style="color: #00ff00;">📱 Hiệu ứng Matrix đã được kích hoạt!</span>');
+                this.addLine('<span style="color: #00ff00;">01000100 01101111 01110010 01100001 01100101 01101101 01101111 01101110</span>');
+                
+                // Tạo hiệu ứng Matrix tạm thời
+                let count = 0;
+                const interval = setInterval(() => {
+                    const chars = '01ドラえもん';
+                    let line = '';
+                    for (let i = 0; i < 50; i++) {
+                        line += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                    this.addLine(`<span style="color: #00ff00;">${line}</span>`);
+                    count++;
+                    
+                    if (count >= 5) {
+                        clearInterval(interval);
+                        this.addLine('<span style="color: #00ffff;">Matrix effect completed.</span>');
+                    }
+                }, 200);
+            }
+
+            controlMusic(action) {
+                if (action === 'on') {
+                    musicEnabled = true;
+                    this.addLine('<span style="color: #00ff00;">🎵 Nhạc nền đã được bật</span>');
+                } else if (action === 'off') {
+                    musicEnabled = false;
+                    this.addLine('<span style="color: #ffff00;">🔇 Nhạc nền đã được tắt</span>');
+                } else {
+                    this.addLine('<span style="color: #00ffff;">Sử dụng: music on/off</span>');
+                }
+            }
+
+            controlSound(action) {
+                if (action === 'on') {
+                    soundEnabled = true;
+                    this.addLine('<span style="color: #00ff00;">🔊 Âm thanh đã được bật</span>');
+                    createBeep(1000, 200);
+                } else if (action === 'off') {
+                    soundEnabled = false;
+                    this.addLine('<span style="color: #ffff00;">🔇 Âm thanh đã được tắt</span>');
+                } else {
+                    this.addLine('<span style="color: #00ffff;">Sử dụng: sound on/off</span>');
+                }
+            }
+
+            aiChat(message) {
+                if (!message) {
+                    this.addLine('<span style="color: #ffff00;">Sử dụng: ai [tin nhắn]</span>');
+                    return;
+                }
+                
+                this.addLine(`<span style="color: #00ffff;">Bạn:</span> ${message}`);
+                this.addLine('<span style="color: #ffff00;">🤖 Đang suy nghĩ...</span>');
+                
+                // Giả lập AI response
+                setTimeout(() => {
+                    const responses = [
+                        "Đó là một câu hỏi thú vị! Hãy để tôi suy nghĩ...",
+                        "Tôi hiểu ý bạn rồi! Doraemon sẽ giúp bạn.",
+                        "Đây là một vấn đề phức tạp từ thế kỷ 22.",
+                        "Có thể bạn cần một bảo bối từ túi thần kỳ!",
+                        "Thật tuyệt vời! Hãy cùng khám phá nhé!"
+                    ];
+                    
+                    const response = responses[Math.floor(Math.random() * responses.length)];
+                    
+                    // Remove thinking message
+                    const lines = this.output.children;
+                    if (lines[lines.length - 1].textContent.includes('Đang suy nghĩ')) {
+                        this.output.removeChild(lines[lines.length - 1]);
+                    }
+                    
+                    this.addLine(`<span style="color: #00ff00;">🤖 Doraemon AI:</span> ${response}`);
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 1000);
+            }
+
+            calculate(expression) {
+                if (!expression) {
+                    this.addLine('<span style="color: #ffff00;">Sử dụng: calc [biểu thức]</span>');
+                    this.addLine('<span style="color: #ffff00;">Ví dụ: calc 2 + 2</span>');
+                    return;
+                }
+                
+                try {
+                    // Simple calculator (chỉ cho phép các phép toán cơ bản)
+                    const result = Function('"use strict"; return (' + expression.replace(/[^0-9+\-*/().]/g, '') + ')')();
+                    this.addLine(`<span style="color: #00ff00;">🧮 Kết quả:</span> ${result}`);
+                } catch (e) {
+                    this.addLine('<span style="color: #ff0000;">❌ Biểu thức không hợp lệ!</span>');
+                }
+            }
+
+            randomNumber(min = 1, max = 100) {
+                const minNum = parseInt(min) || 1;
+                const maxNum = parseInt(max) || 100;
+                const random = Math.floor(Math.random() * (maxNum - minNum + 1)) + minNum;
+                
+                this.addLine(`<span style="color: #00ff00;">🎲 Số ngẫu nhiên (${minNum}-${maxNum}):</span> ${random}`);
+            }
+
+            showJoke() {
+                const jokes = [
+                    "Tại sao Doraemon luôn mang theo túi thần kỳ? Vì không có túi xách!",
+                    "Nobita học kém nhất môn gì? Môn... không ngủ trong giờ học!",
+                    "Jaian hát hay nhất khi nào? Khi không có ai nghe!",
+                    "Tại sao Shizuka luôn tắm? Vì cô ấy muốn sạch... khỏi những rắc rối!",
+                    "Doraemon sợ chuột nhưng lại là mèo máy. Thật mâu thuẫn!"
+                ];
+                
+                const joke = jokes[Math.floor(Math.random() * jokes.length)];
+                this.addLine('<span style="color: #00ff00;">😄 CÂU CHUYỆN CƯỜI</span>');
+                this.addLine(`<span style="color: #ffff00;">${joke}</span>`);
+            }
+
+            showRiddle() {
+                const riddles = [
+                    { question: "Cái gì càng cho đi càng có nhiều?", answer: "Tình yêu thương" },
+                    { question: "Cái gì Doraemon có nhưng mèo thật không có?", answer: "Túi thần kỳ" },
+                    { question: "Thứ gì có thể đi khắp thế giới mà không rời khỏi góc nhà?", answer: "Con tem" },
+                    { question: "Cái gì có 4 chân nhưng không thể đi?", answer: "Chiếc bàn" }
+                ];
+                
+                const riddle = riddles[Math.floor(Math.random() * riddles.length)];
+                this.addLine('<span style="color: #00ff00;">🧩 CÂU ĐỐ THÚ VỊ</span>');
+                this.addLine(`<span style="color: #ffff00;">❓ ${riddle.question}</span>`);
+                this.addLine(`<span style="color: #888;">Gợi ý: Suy nghĩ kỹ nhé!</span>`);
+                
+                // Hiển thị đáp án sau 10 giây
+                setTimeout(() => {
+                    this.addLine(`<span style="color: #00ff00;">💡 Đáp án: ${riddle.answer}</span>`);
+                }, 10000);
+            }
+
+            showFortune() {
+                const fortunes = [
+                    "Hôm nay bạn sẽ gặp may mắn trong công việc! 🍀",
+                    "Một người bạn cũ sẽ liên lạc với bạn. 📞",
+                    "Hãy cẩn thận với những quyết định quan trọng hôm nay. ⚠️",
+                    "Tình yêu đang đến gần bạn! 💕",
+                    "Một cơ hội tuyệt vời sẽ xuất hiện trong tuần này. ✨",
+                    "Hãy tin tưởng vào bản thân, bạn có thể làm được! 💪"
+                ];
+                
+                const fortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+                this.addLine('<span style="color: #00ff00;">🔮 VẬN MAY CỦA BẠN</span>');
+                this.addLine(`<span style="color: #ffff00;">${fortune}</span>`);
+            }
+
+            systemScan() {
+                this.addLine('<span style="color: #00ff00;">🔍 BẮT ĐẦU QUÉT HỆ THỐNG...</span>');
+                
+                const scanItems = [
+                    'Kiểm tra bảo mật...',
+                    'Quét virus...',
+                    'Kiểm tra bộ nhớ...',
+                    'Phân tích hiệu suất...',
+                    'Kiểm tra kết nối...',
+                    'Tối ưu hóa hệ thống...'
+                ];
+                
+                let i = 0;
+                const scanInterval = setInterval(() => {
+                    if (i < scanItems.length) {
+                        this.addLine(`<span style="color: #00ffff;">[${i + 1}/${scanItems.length}] ${scanItems[i]}</span>`);
+                        i++;
+                    } else {
+                        clearInterval(scanInterval);
+                        this.addLine('<span style="color: #00ff00;">✅ Quét hoàn tất! Hệ thống hoạt động bình thường.</span>');
+                    }
+                }, 800);
+            }
+
+            hackMode() {
+                this.addLine('<span style="color: #ff0000;">🚨 ENTERING HACK MODE... 🚨</span>');
+                this.addLine('<span style="color: #ff0000;">Access Denied... Just kidding! 😄</span>');
+                this.addLine('<span style="color: #00ff00;">Đây chỉ là một Easter Egg thôi!</span>');
+                
+                // Hiệu ứng hack giả
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        this.addLine('<span style="color: #ff0000;">HACKING... ' + '█'.repeat(Math.random() * 20 + 10) + '</span>');
+                    }, i * 500);
+                }
+                
+                setTimeout(() => {
+                    this.addLine('<span style="color: #00ff00;">😂 Bạn đã bị lừa rồi!</span>');
+                }, 2000);
+            }
+
+            doraemonCall() {
+                this.addLine('<span style="color: #00ff00;">📞 Đang gọi Doraemon...</span>');
+                this.addLine('<span style="color: #ffff00;">🔊 "Xin chào! Đây là Doraemon!"</span>');
+                this.addLine('<span style="color: #00ffff;">🤖 "Tôi có thể giúp gì cho bạn?"</span>');
+                this.addLine('<span style="color: #ffff00;">📱 Cuộc gọi đã kết thúc.</span>');
+                
+                createBeep(1200, 300);
+                setTimeout(() => createBeep(1000, 300), 500);
+            }
+
+            timeMachine(destination) {
+                if (!destination) {
+                    this.addLine('<span style="color: #ffff00;">Sử dụng: time-machine [điểm đến]</span>');
+                    this.addLine('<span style="color: #ffff00;">Ví dụ: time-machine "thời đại khủng long"</span>');
+                    return;
+                }
+                
+                this.addLine('<span style="color: #00ff00;">🕰️ Khởi động máy thời gian...</span>');
+                this.addLine(`<span style="color: #ffff00;">📍 Điểm đến: ${destination}</span>`);
+                this.addLine('<span style="color: #00ffff;">⚡ Đang tích tụ năng lượng...</span>');
+                
+                setTimeout(() => {
+                    this.addLine('<span style="color: #ff00ff;">✨ WHOOSH! ✨</span>');
+                    this.addLine(`<span style="color: #00ff00;">🎯 Đã đến ${destination}!</span>`);
+                    this.addLine('<span style="color: #ffff00;">🔙 Nhớ quay về nhé!</span>');
+                }, 2000);
+            }
+
+            randomGadget() {
+                const gadgets = [
+                    "🚪 Cửa thần kỳ - Đi đến bất cứ đâu bạn muốn!",
+                    "🍞 Bánh mì dịch thuật - Hiểu được mọi ngôn ngữ!",
+                    "✈️ Máy bay tre - Bay tự do trên bầu trời!",
+                    "💊 Thuốc nhỏ - Thu nhỏ để khám phá thế giới!",
+                    "🔍 Kính hiển vi - Xem rõ những điều nhỏ bé!",
+                    "🎭 Mũ ma thuật - Biến hình thành bất cứ ai!",
+                    "📱 Điện thoại tương lai - Gọi cho mọi người!",
+                    "🌟 Đèn thần - Thực hiện điều ước!",
+                    "🔮 Quả cầu pha lê - Nhìn thấy tương lai!",
+                    "🎯 Súng ghi nhớ - Ghi lại mọi thứ!"
+                ];
+                
+                const gadget = gadgets[Math.floor(Math.random() * gadgets.length)];
+                this.addLine('<span style="color: #00ff00;">🎒 BẢO BỐI NGẪU NHIÊN</span>');
+                this.addLine(`<span style="color: #ffff00;">${gadget}</span>`);
+                this.addLine('<span style="color: #00ffff;">✨ Bảo bối đã được lấy ra từ túi thần kỳ!</span>');
+            }
+        }
+
+        // Enhanced Chat System with AI-like responses
+        class SuperChat {
+            constructor() {
+                this.messages = document.getElementById('chatMessages');
+                this.input = document.getElementById('chatInput');
+                this.sendBtn = document.getElementById('sendMessage');
+                this.voiceBtn = document.getElementById('voiceChat');
+                
+                this.responses = [
+                    "Thật thú vị! Hãy kể thêm cho tôi nghe nhé! 🤖",
+                    "Tôi hiểu rồi! Doraemon sẽ giúp bạn giải quyết vấn đề này! 🔧",
+                    "Đó là một ý tưởng tuyệt vời! Chúng ta có thể thực hiện được! ✨",
+                    "Hmm, để tôi suy nghĩ... Có thể chúng ta cần một bảo bối đặc biệt! 🎒",
+                    "Bạn có biết không? Trong tương lai, vấn đề này đã được giải quyết rồi! 🚀",
+                    "Tôi có một bảo bối hoàn hảo cho tình huống này! Hãy đợi tôi lấy ra... 🔍",
+                    "Nobita cũng từng gặp vấn đề tương tự. Chúng ta đã giải quyết như thế này... 📚",
+                    "Tương lai thật tuyệt vời phải không? Hãy cùng khám phá nhé! 🌟",
+                    "Đừng lo lắng! Với công nghệ thế kỷ 22, mọi thứ đều có thể! 💫",
+                    "Bạn thật thông minh! Tôi thích cách suy nghĩ của bạn! 🧠"
+                ];
+                
+                this.setupEvents();
+            }
+
+            setupEvents() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+                
+                this.voiceBtn.addEventListener('click', () => this.toggleVoiceChat());
+            }
+
+            sendMessage() {
+                const text = this.input.value.trim();
+                if (!text) return;
+                
+                this.addMessage(text, 'user');
+                this.input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    this.addAIResponse(text);
+                }, 1000 + Math.random() * 2000);
+                
+                createBeep(900, 150);
+            }
+
+            addMessage(text, type) {
+                const message = document.createElement('div');
+                message.className = `chat-message ${type}`;
+                
+                if (type === 'user') {
+                    message.innerHTML = `<strong>Bạn:</strong> ${text}`;
+                } else {
+                    message.innerHTML = `<strong>🤖 Doraemon:</strong> ${text}`;
+                }
+                
+                this.messages.appendChild(message);
+                this.messages.scrollTop = this.messages.scrollHeight;
+            }
+
+            addAIResponse(userMessage) {
+                let response;
+                
+                // Intelligent response based on keywords
+                if (userMessage.toLowerCase().includes('chào') || userMessage.toLowerCase().includes('hello')) {
+                    response = "Xin chào! Tôi là Doraemon, robot mèo máy từ thế kỷ 22! Rất vui được gặp bạn! 🤖😊";
+                } else if (userMessage.toLowerCase().includes('trò chơi') || userMessage.toLowerCase().includes('game')) {
+                    response = "Bạn muốn chơi trò gì? Tôi có cờ vua thông minh, rắn săn mồi siêu tốc, và đố vui Doraemon! 🎮";
+                } else if (userMessage.toLowerCase().includes('bảo bối') || userMessage.toLowerCase().includes('gadget')) {
+                    response = "Trong túi thần kỳ của tôi có rất nhiều bảo bối! Bạn cần bảo bối nào? Cửa thần kỳ? Máy bay tre? 🎒✨";
+                } else if (userMessage.toLowerCase().includes('nobita')) {
+                    response = "Nobita là bạn thân nhất của tôi! Cậu ấy tuy học kém nhưng có trái tim nhân hậu. Tôi luôn giúp cậu ấy! 👦💙";
+                } else if (userMessage.toLowerCase().includes('tương lai') || userMessage.toLowerCase().includes('future')) {
+                    response = "Thế kỷ 22 thật tuyệt vời! Chúng tôi có công nghệ siêu việt và đã giải quyết nhiều vấn đề của con người! 🚀🌟";
+                } else if (userMessage.toLowerCase().includes('dorayaki')) {
+                    response = "Dorayaki là món bánh yêu thích của tôi! Tôi có thể ăn 100 cái trong một ngày! Bạn có thích không? 🥞😋";
+                } else if (userMessage.toLowerCase().includes('giúp') || userMessage.toLowerCase().includes('help')) {
+                    response = "Tôi luôn sẵn sàng giúp đỡ! Hãy nói cho tôi biết bạn cần gì, tôi sẽ tìm bảo bối phù hợp! 🔧💪";
+                } else {
+                    response = this.responses[Math.floor(Math.random() * this.responses.length)];
+                }
+                
+                this.addMessage(response, 'ai');
+                gameStats.aiResponses++;
+                updateStats();
+                createBeep(1100, 200);
+            }
+
+            toggleVoiceChat() {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    
+                    recognition.lang = 'vi-VN';
+                    recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        this.input.value = transcript;
+                        this.sendMessage();
+                    };
+                    
+                    recognition.start();
+                    showPopup('🎤 Đang nghe... Hãy nói gì đó!', 'success');
+                } else {
+                    showPopup('Trình duyệt không hỗ trợ voice chat!', 'error');
+                }
+            }
+        }
+
+        // Data Dashboard with Real-time Updates
+        function initDataDashboard() {
+            updateStats();
+            updateChart();
+            initAudioVisualizer();
+            
+            // Update every 3 seconds
+            setInterval(() => {
+                updateStats();
+                updateChart();
+                updateAudioVisualizer();
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('totalGames').textContent = gameStats.totalGames;
+            document.getElementById('aiResponses').textContent = gameStats.aiResponses;
+            
+            // Random system load
+            gameStats.systemLoad = Math.floor(Math.random() * 30) + 30;
+            document.getElementById('systemLoad').textContent = gameStats.systemLoad + '%';
+            
+            // Uptime calculation
+            const uptime = 99.1 + Math.random() * 0.8;
+            document.getElementById('systemUptime').textContent = uptime.toFixed(1) + '%';
+        }
+
+        function updateChart() {
+            const container = document.getElementById('chartContainer');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                const height = Math.random() * 80 + 20;
+                bar.style.height = `${height}%`;
+                container.appendChild(bar);
+            }
+        }
+
+        function initAudioVisualizer() {
+            const visualizer = document.getElementById('audioVisualizer');
+            
+            for (let i = 0; i < 30; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'audio-bar';
+                bar.style.height = '5px';
+                visualizer.appendChild(bar);
+            }
+        }
+
+        function updateAudioVisualizer() {
+            const bars = document.querySelectorAll('.audio-bar');
+            bars.forEach(bar => {
+                const height = Math.random() * 50 + 5;
+                bar.style.height = `${height}px`;
+            });
+        }
+
+        // Quiz Questions for Login
+        function generateLoginQuiz() {
+            const quizQuestions = [
+                { question: "2 + 2 = ?", answer: "4" },
+                { question: "Thủ đô của Việt Nam là gì?", answer: "Hà Nội" },
+                { question: "Doraemon đến từ thế kỷ nào?", answer: "22" },
+                { question: "1 + 1 = ?", answer: "2" },
+                { question: "Nobita học lớp mấy?", answer: "5" },
+                { question: "Màu xanh bằng tiếng Anh là?", answer: "blue" },
+                { question: "10 - 5 = ?", answer: "5" },
+                { question: "Bánh yêu thích của Doraemon?", answer: "dorayaki" }
+            ];
+            
+            const randomQuestion = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+            document.getElementById('quizQuestion').textContent = randomQuestion.question;
+            return randomQuestion.answer.toLowerCase();
+        }
+
+        // Main Initialization
+        let chessGame, snakeGame, quizGame, terminal, chat;
+        let correctPassword = "doraemon2024";
+        let currentQuizAnswer = "";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize digital rain effect
+            initDigitalRain();
+            
+            // Generate login quiz
+            currentQuizAnswer = generateLoginQuiz();
+            
+            // Sound controls
+            document.getElementById('soundToggle').addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+                showPopup(soundEnabled ? 'Âm thanh đã bật' : 'Âm thanh đã tắt', 'success');
+            });
+            
+            document.getElementById('musicToggle').addEventListener('click', () => {
+                musicEnabled = !musicEnabled;
+                document.getElementById('musicToggle').textContent = musicEnabled ? '🎵' : '🎶';
+                showPopup(musicEnabled ? 'Nhạc nền đã bật' : 'Nhạc nền đã tắt', 'success');
+            });
+            
+            // Password input
+            const passwordInput = document.getElementById('passwordInput');
+            const quizAnswer = document.getElementById('quizAnswer');
+            const warningMessage = document.getElementById('warningMessage');
+            const quizFeedback = document.getElementById('quizFeedback');
+            
+            passwordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const enteredPassword = passwordInput.value.trim().toLowerCase();
+                    
+                    if (enteredPassword === correctPassword.toLowerCase()) {
+                        loginSuccess();
+                    } else {
+                        warningMessage.style.opacity = '1';
+                        createBeep(400, 500);
+                        setTimeout(() => {
+                            warningMessage.style.opacity = '0';
+                        }, 3000);
+                    }
+                }
+            });
+            
+            quizAnswer.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const userAnswer = quizAnswer.value.trim().toLowerCase();
+                    
+                    if (userAnswer === currentQuizAnswer) {
+                        quizFeedback.textContent = `🎉 Chính xác! Mật khẩu là: ${correctPassword}`;
+                        quizFeedback.style.color = '#00ff00';
+                        createBeep(1200, 500);
+                    } else {
+                        quizFeedback.textContent = "❌ Sai rồi! Hãy thử lại.";
+                        quizFeedback.style.color = '#ff0000';
+                        createBeep(400, 300);
+                    }
+                }
+            });
+            
+            document.getElementById('newQuizBtn').addEventListener('click', () => {
+                currentQuizAnswer = generateLoginQuiz();
+                quizAnswer.value = '';
+                quizFeedback.textContent = '';
+            });
+            
+            // Easter egg
+            document.getElementById('easterEgg').addEventListener('click', () => {
+                showPopup('🎉 Bạn đã tìm thấy Easter Egg! Doraemon thích bạn!', 'success');
+                createBeep(1500, 300);
+            });
+        });
+
+        function loginSuccess() {
+            const loginScreen = document.getElementById('loginScreen');
+            const sciFiScreen = document.getElementById('sciFiScreen');
+            
+            // Hide login screen
+            loginScreen.style.opacity = '0';
+            setTimeout(() => {
+                loginScreen.style.display = 'none';
+                sciFiScreen.style.display = 'block';
+                
+                // Initialize all systems
+                initializeMainSystems();
+                showPopup('🎉 Chào mừng đến với Doraemon Super Center!', 'success');
+            }, 1000);
+        }
+
+        function initializeMainSystems() {
+            // Initialize games
+            chessGame = new ChessGame();
+            snakeGame = new SnakeGame();
+            quizGame = new QuizGame();
+            terminal = new SuperTerminal();
+            chat = new SuperChat();
+            
+            // Initialize data dashboard
+            initDataDashboard();
+            
+            // Initialize AI systems
+            initAIImageGenerator();
+            initAICodeGenerator();
+            initAIMusicGenerator();
+            initAIStoryWriter();
+            initVirtualDoraemon();
+            initAIGameGenerator();
+            
+            // Game controls
+            document.getElementById('newChessGame').addEventListener('click', () => {
+                chessGame.newGame();
+            });
+            
+            document.getElementById('undoMove').addEventListener('click', () => {
+                chessGame.undoMove();
+            });
+            
+            document.getElementById('aiHint').addEventListener('click', () => {
+                chessGame.getAIHint();
+            });
+            
+            document.getElementById('startSnake').addEventListener('click', () => {
+                snakeGame.start();
+            });
+            
+            document.getElementById('pauseSnake').addEventListener('click', () => {
+                snakeGame.pause();
+            });
+            
+            document.getElementById('speedUp').addEventListener('click', () => {
+                snakeGame.speedUp();
+            });
+            
+            document.getElementById('nextQuiz').addEventListener('click', () => {
+                quizGame.nextQuestion();
+            });
+            
+            document.getElementById('hintQuiz').addEventListener('click', () => {
+                quizGame.showHint();
+            });
+            
+            // Load high scores
+            document.getElementById('snakeHighScore').textContent = localStorage.getItem('snakeHighScore') || 0;
+            
+            createBeep(1000, 300);
+            setTimeout(() => createBeep(1200, 300), 300);
+            setTimeout(() => createBeep(1400, 300), 600);
+        }
+
+        // AI Image Generator
+        function initAIImageGenerator() {
+            const generateBtn = document.getElementById('generateImage');
+            const randomBtn = document.getElementById('randomPrompt');
+            const saveBtn = document.getElementById('saveImage');
+            const promptInput = document.getElementById('imagePrompt');
+            const resultDiv = document.getElementById('imageResult');
+            
+            const randomPrompts = [
+                "Con robot mèo màu xanh bay trên những đám mây hồng",
+                "Thành phố tương lai với những tòa nhà hình nấm khổng lồ",
+                "Nobita đi học trên con rồng bằng sắt",
+                "Khu rừng ma thuật với những cây phát sáng",
+                "Doraemon lái tàu vũ trụ qua thiên hà",
+                "Lâu đài trên mây với cầu vồng làm cầu thang",
+                "Thế giới dưới nước với những thành phố bong bóng",
+                "Nobita và bạn bè khám phá hành tinh kẹo"
+            ];
+            
+            generateBtn.addEventListener('click', async () => {
+                const prompt = promptInput.value.trim();
+                if (!prompt) {
+                    showPopup('Vui lòng nhập mô tả hình ảnh!', 'error');
+                    return;
+                }
+                
+                generateBtn.disabled = true;
+                generateBtn.textContent = '🎨 Đang tạo...';
+                resultDiv.innerHTML = '<div style="color: #ffff00;">🤖 AI đang vẽ tranh siêu đẹp...</div><div class="loading-spinner"></div>';
+                
+                // Simulate AI image generation
+                setTimeout(() => {
+                    const imageUrl = `https://picsum.photos/400/300?random=${Date.now()}`;
+                    resultDiv.innerHTML = `
+                        <img src="${imageUrl}" style="max-width: 100%; border-radius: 10px; border: 2px solid #00ff00;" alt="AI Generated Image">
+                        <div style="color: #00ff00; margin-top: 1rem;">✨ Ảnh AI hoàn thành! Prompt: "${prompt}"</div>
+                    `;
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '🎨 Tạo ảnh AI';
+                    showPopup('🎨 Ảnh AI đã được tạo thành công!', 'success');
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 3000);
+            });
+            
+            randomBtn.addEventListener('click', () => {
+                const randomPrompt = randomPrompts[Math.floor(Math.random() * randomPrompts.length)];
+                promptInput.value = randomPrompt;
+                showPopup('💡 Đã tạo prompt ngẫu nhiên!', 'success');
+            });
+            
+            saveBtn.addEventListener('click', () => {
+                showPopup('💾 Ảnh đã được lưu vào thư viện!', 'success');
+            });
+        }
+
+        // AI Code Generator
+        function initAICodeGenerator() {
+            const generateBtn = document.getElementById('generateCode');
+            const explainBtn = document.getElementById('explainCode');
+            const optimizeBtn = document.getElementById('optimizeCode');
+            const promptInput = document.getElementById('codePrompt');
+            const languageSelect = document.getElementById('codeLanguage');
+            const resultPre = document.getElementById('codeResult');
+            
+            const codeTemplates = {
+                javascript: {
+                    function: `function calculateFactorial(n) {
+    if (n <= 1) return 1;
+    return n * calculateFactorial(n - 1);
+}
+
+// Usage
+console.log(calculateFactorial(5)); // 120`,
+                    loop: `// Vòng lặp tạo danh sách số chẵn
+const evenNumbers = [];
+for (let i = 0; i <= 10; i++) {
+    if (i % 2 === 0) {
+        evenNumbers.push(i);
+    }
+}
+console.log(evenNumbers);`,
+                    array: `// Xử lý mảng với map và filter
+const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const squaredEvens = numbers
+    .filter(num => num % 2 === 0)
+    .map(num => num * num);
+console.log(squaredEvens);`
+                },
+                python: {
+                    function: `def calculate_factorial(n):
+    """Tính giai thừa của số n"""
+    if n <= 1:
+        return 1
+    return n * calculate_factorial(n - 1)
+
+# Sử dụng
+print(calculate_factorial(5))  # 120`,
+                    loop: `# Tạo danh sách số chẵn
+even_numbers = []
+for i in range(11):
+    if i % 2 == 0:
+        even_numbers.append(i)
+print(even_numbers)`,
+                    array: `# Xử lý list với list comprehension
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+squared_evens = [num ** 2 for num in numbers if num % 2 == 0]
+print(squared_evens)`
+                }
+            };
+            
+            generateBtn.addEventListener('click', () => {
+                const prompt = promptInput.value.trim().toLowerCase();
+                const language = languageSelect.value;
+                
+                if (!prompt) {
+                    showPopup('Vui lòng mô tả code bạn muốn!', 'error');
+                    return;
+                }
+                
+                generateBtn.disabled = true;
+                generateBtn.textContent = '⚡ Đang tạo...';
+                resultPre.textContent = '// AI đang viết code...';
+                
+                setTimeout(() => {
+                    let code = '';
+                    
+                    if (prompt.includes('function') || prompt.includes('hàm') || prompt.includes('giai thừa')) {
+                        code = codeTemplates[language]?.function || codeTemplates.javascript.function;
+                    } else if (prompt.includes('loop') || prompt.includes('vòng lặp') || prompt.includes('for')) {
+                        code = codeTemplates[language]?.loop || codeTemplates.javascript.loop;
+                    } else if (prompt.includes('array') || prompt.includes('mảng') || prompt.includes('list')) {
+                        code = codeTemplates[language]?.array || codeTemplates.javascript.array;
+                    } else {
+                        code = `// Code cho "${prompt}" trong ${language}
+// AI đã tạo code mẫu cho bạn!
+
+function ${prompt.replace(/\s+/g, '')}() {
+    console.log("Đây là function ${prompt}!");
+    // Thêm logic của bạn ở đây
+    return "Hoàn thành!";
+}
+
+${prompt.replace(/\s+/g, '')}();`;
+                    }
+                    
+                    resultPre.textContent = code;
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '⚡ Tạo code';
+                    showPopup('💻 Code AI đã được tạo!', 'success');
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 2000);
+            });
+            
+            explainBtn.addEventListener('click', () => {
+                showPopup('📚 Code này tạo function tính toán với thuật toán tối ưu!', 'success');
+            });
+            
+            optimizeBtn.addEventListener('click', () => {
+                resultPre.textContent = resultPre.textContent + '\n\n// ✨ Đã tối ưu performance và memory usage!';
+                showPopup('🚀 Code đã được tối ưu hóa!', 'success');
+            });
+        }
+
+        // AI Music Generator
+        function initAIMusicGenerator() {
+            const generateBtn = document.getElementById('generateMusic');
+            const playBtn = document.getElementById('playMusic');
+            const downloadBtn = document.getElementById('downloadMusic');
+            const genreSelect = document.getElementById('musicGenre');
+            const moodSelect = document.getElementById('musicMood');
+            const visualizer = document.getElementById('musicVisualizer');
+            const infoDiv = document.getElementById('musicInfo');
+            
+            let currentMusic = null;
+            let isPlaying = false;
+            
+            // Initialize music visualizer
+            for (let i = 0; i < 20; i++) {
+                const bar = document.createElement('div');
+                bar.style.width = '8px';
+                bar.style.background = 'linear-gradient(to top, #ff0000, #ffff00, #00ff00)';
+                bar.style.height = '5px';
+                bar.style.borderRadius = '2px';
+                visualizer.appendChild(bar);
+            }
+            
+            generateBtn.addEventListener('click', () => {
+                generateBtn.disabled = true;
+                generateBtn.textContent = '🎵 Đang sáng tác...';
+                infoDiv.innerHTML = '🤖 AI đang sáng tác nhạc phẩm...';
+                
+                // Animate visualizer during generation
+                const bars = visualizer.children;
+                const generationInterval = setInterval(() => {
+                    Array.from(bars).forEach(bar => {
+                        bar.style.height = Math.random() * 60 + 10 + 'px';
+                    });
+                }, 100);
+                
+                setTimeout(() => {
+                    clearInterval(generationInterval);
+                    const genre = genreSelect.options[genreSelect.selectedIndex].text;
+                    const mood = moodSelect.options[moodSelect.selectedIndex].text;
+                    
+                    currentMusic = {
+                        title: `Nhạc AI ${genre} - ${mood}`,
+                        duration: '2:30',
+                        genre: genre,
+                        mood: mood
+                    };
+                    
+                    infoDiv.innerHTML = `
+                        🎼 <strong>${currentMusic.title}</strong><br>
+                        ⏱️ Thời lượng: ${currentMusic.duration}<br>
+                        🎶 Phong cách: ${currentMusic.genre} - ${currentMusic.mood}
+                    `;
+                    
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '🎵 Tạo nhạc';
+                    showPopup(`🎵 Đã sáng tác nhạc ${genre} ${mood}!`, 'success');
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 3000);
+            });
+            
+            playBtn.addEventListener('click', () => {
+                if (!currentMusic) {
+                    showPopup('Vui lòng tạo nhạc trước!', 'error');
+                    return;
+                }
+                
+                isPlaying = !isPlaying;
+                playBtn.textContent = isPlaying ? '⏸️ Dừng' : '▶️ Phát';
+                
+                const bars = visualizer.children;
+                if (isPlaying) {
+                    const playInterval = setInterval(() => {
+                        if (!isPlaying) {
+                            clearInterval(playInterval);
+                            return;
+                        }
+                        Array.from(bars).forEach(bar => {
+                            bar.style.height = Math.random() * 80 + 10 + 'px';
+                        });
+                    }, 150);
+                    showPopup('🎵 Đang phát nhạc AI!', 'success');
+                } else {
+                    Array.from(bars).forEach(bar => {
+                        bar.style.height = '5px';
+                    });
+                    showPopup('⏸️ Đã dừng phát nhạc!', 'success');
+                }
+            });
+            
+            downloadBtn.addEventListener('click', () => {
+                if (!currentMusic) {
+                    showPopup('Vui lòng tạo nhạc trước!', 'error');
+                    return;
+                }
+                showPopup('📥 Nhạc AI đã được tải xuống!', 'success');
+            });
+        }
+
+        // AI Story Writer
+        function initAIStoryWriter() {
+            const generateBtn = document.getElementById('generateStory');
+            const continueBtn = document.getElementById('continueStory');
+            const readBtn = document.getElementById('readStory');
+            const topicInput = document.getElementById('storyTopic');
+            const genreSelect = document.getElementById('storyGenre');
+            const lengthSelect = document.getElementById('storyLength');
+            const resultDiv = document.getElementById('storyResult');
+            
+            const storyTemplates = {
+                adventure: [
+                    "Một ngày nọ, {hero} quyết định khám phá {place}. Với {item} trong tay, cuộc phiêu lưu bắt đầu...",
+                    "Khi {hero} bước vào {place}, một ánh sáng kỳ lạ xuất hiện. {item} bắt đầu phát sáng...",
+                    "Câu chuyện bắt đầu khi {hero} tìm thấy {item} bí ẩn dẫn đến {place} thần kỳ..."
+                ],
+                fantasy: [
+                    "Trong thế giới ma thuật, {hero} sở hữu sức mạnh đặc biệt từ {item}. Nhiệm vụ là bảo vệ {place}...",
+                    "Truyền thuyết kể về {hero} và {item} có thể thay đổi số phận của {place}...",
+                    "Vào một đêm trăng tròn, {hero} khám phá ra bí mật của {item} tại {place}..."
+                ],
+                comedy: [
+                    "{hero} gặp phải tình huống hài hước khi sử dụng {item} sai cách tại {place}...",
+                    "Một ngày bình thường biến thành thảm họa khi {hero} mang {item} đến {place}...",
+                    "Câu chuyện vui về {hero} và những rắc rối do {item} gây ra ở {place}..."
+                ]
+            };
+            
+            generateBtn.addEventListener('click', () => {
+                const topic = topicInput.value.trim();
+                if (!topic) {
+                    showPopup('Vui lòng nhập chủ đề truyện!', 'error');
+                    return;
+                }
+                
+                generateBtn.disabled = true;
+                generateBtn.textContent = '📖 Đang viết...';
+                resultDiv.innerHTML = '🤖 AI đang sáng tác câu chuyện tuyệt vời...';
+                
+                setTimeout(() => {
+                    const genre = genreSelect.value;
+                    const length = lengthSelect.value;
+                    const templates = storyTemplates[genre] || storyTemplates.adventure;
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    
+                    let story = template
+                        .replace('{hero}', topic.includes('Nobita') ? 'Nobita' : topic.includes('Doraemon') ? 'Doraemon' : 'nhân vật chính')
+                        .replace('{place}', 'thế giới thần kỳ')
+                        .replace('{item}', 'bảo bối ma thuật');
+                    
+                    if (length === 'medium') {
+                        story += " Cuộc hành trình đầy thử thách và bất ngờ. Mỗi bước đi đều mang lại những khám phá mới. Tình bạn và lòng dũng cảm sẽ giúp vượt qua mọi khó khăn.";
+                    } else if (length === 'long') {
+                        story += " Cuộc phiêu lưu dài đầy gian khổ nhưng cũng rất thú vị. Trên đường đi, các nhân vật gặp nhiều người bạn mới và học được những bài học quý giá về tình bạn, lòng dũng cảm và sự kiên trì. Cuối cùng, họ không chỉ hoàn thành nhiệm vụ mà còn trở thành những người tốt hơn. Câu chuyện kết thúc với tiếng cười vui vẻ và những kỷ niệm đẹp không bao giờ quên.";
+                    }
+                    
+                    resultDiv.innerHTML = `
+                        <div style="text-align: left; line-height: 1.8;">
+                            <h4 style="color: #00ffff; text-align: center;">📚 "${topic}" - Thể loại: ${genreSelect.options[genreSelect.selectedIndex].text}</h4>
+                            <p>${story}</p>
+                        </div>
+                    `;
+                    
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '📖 Viết truyện';
+                    showPopup('📚 Truyện AI đã hoàn thành!', 'success');
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 2500);
+            });
+            
+            continueBtn.addEventListener('click', () => {
+                const currentStory = resultDiv.textContent;
+                if (!currentStory || currentStory.includes('AI đang sáng tác')) {
+                    showPopup('Vui lòng tạo truyện trước!', 'error');
+                    return;
+                }
+                
+                const continuations = [
+                    " Và thế là một chương mới bắt đầu...",
+                    " Nhưng đó chỉ là khởi đầu của cuộc phiêu lưu...",
+                    " Tuy nhiên, điều bất ngờ nhất vẫn chưa xảy ra...",
+                    " Câu chuyện tiếp tục với nhiều điều thú vị hơn..."
+                ];
+                
+                const continuation = continuations[Math.floor(Math.random() * continuations.length)];
+                resultDiv.innerHTML += `<p style="color: #ffff00;">${continuation}</p>`;
+                showPopup('📖 Đã tiếp tục câu chuyện!', 'success');
+            });
+            
+            readBtn.addEventListener('click', () => {
+                if ('speechSynthesis' in window) {
+                    const text = resultDiv.textContent;
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'vi-VN';
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                    showPopup('🔊 Đang đọc truyện!', 'success');
+                } else {
+                    showPopup('Trình duyệt không hỗ trợ đọc to!', 'error');
+                }
+            });
+        }
+
+        // Virtual Doraemon Pet
+        function initVirtualDoraemon() {
+            const feedBtn = document.getElementById('feedDoraemon');
+            const playBtn = document.getElementById('playWithDoraemon');
+            const teachBtn = document.getElementById('teachDoraemon');
+            const energySpan = document.getElementById('doraemonEnergy');
+            const happinessSpan = document.getElementById('doraemonHappiness');
+            const intelligenceSpan = document.getElementById('doraemonIntelligence');
+            const moodDiv = document.getElementById('doraemonMood');
+            const saysDiv = document.getElementById('doraemonSays');
+            const virtualDiv = document.getElementById('virtualDoraemon');
+            
+            let stats = {
+                energy: 100,
+                happiness: 100,
+                intelligence: 100
+            };
+            
+            const moods = [
+                { emoji: '😊', text: 'Vui vẻ', threshold: 80 },
+                { emoji: '😴', text: 'Buồn ngủ', threshold: 60 },
+                { emoji: '😢', text: 'Buồn', threshold: 40 },
+                { emoji: '😵', text: 'Mệt mỏi', threshold: 20 }
+            ];
+            
+            const responses = {
+                feed: [
+                    "Yummy! Cảm ơn bạn! Tôi thích dorayaki lắm! 🍪",
+                    "Ngon quá! Năng lượng của tôi tăng rồi! ⚡",
+                    "Bánh ngọt làm tôi vui lắm! Cảm ơn bạn! 😊",
+                    "Tôi no rồi! Giờ tôi có thể bay được rồi! 🚀"
+                ],
+                play: [
+                    "Chơi cùng bạn thật vui! Haha! 🎮",
+                    "Tôi thích chơi với bạn! Chúng ta là bạn thân! 👫",
+                    "Game này hay quá! Chơi tiếp nhé! 🎯",
+                    "Tôi học được nhiều điều từ việc chơi! 🧠"
+                ],
+                teach: [
+                    "Tôi đã thông minh hơn rồi! Cảm ơn bạn! 🤓",
+                    "Kiến thức mới thật thú vị! Dạy tôi thêm nhé! 📚",
+                    "Tôi hiểu rồi! Thế kỷ 22 thật tuyệt vời! 🚀",
+                    "Bạn là giáo viên giỏi! Tôi thích học hỏi! 🎓"
+                ]
+            };
+            
+            function updateStats() {
+                energySpan.textContent = Math.max(0, stats.energy) + '%';
+                happinessSpan.textContent = Math.max(0, stats.happiness) + '%';
+                intelligenceSpan.textContent = Math.max(0, stats.intelligence) + '%';
+                
+                const avgStats = (stats.energy + stats.happiness + stats.intelligence) / 3;
+                const currentMood = moods.find(mood => avgStats >= mood.threshold) || moods[moods.length - 1];
+                moodDiv.textContent = `Trạng thái: ${currentMood.emoji} ${currentMood.text}`;
+                
+                // Update visual appearance
+                if (avgStats >= 80) {
+                    virtualDiv.style.background = 'linear-gradient(135deg, #00aaff, #0088cc)';
+                    virtualDiv.style.animation = 'float 3s ease-in-out infinite';
+                } else if (avgStats >= 60) {
+                    virtualDiv.style.background = 'linear-gradient(135deg, #ffaa00, #ff8800)';
+                } else {
+                    virtualDiv.style.background = 'linear-gradient(135deg, #888888, #666666)';
+                    virtualDiv.style.animation = 'none';
+                }
+                
+                // Slowly decrease stats over time
+                setTimeout(() => {
+                    stats.energy = Math.max(0, stats.energy - 1);
+                    stats.happiness = Math.max(0, stats.happiness - 1);
+                    updateStats();
+                }, 30000);
+            }
+            
+            feedBtn.addEventListener('click', () => {
+                stats.energy = Math.min(100, stats.energy + 20);
+                stats.happiness = Math.min(100, stats.happiness + 10);
+                
+                const response = responses.feed[Math.floor(Math.random() * responses.feed.length)];
+                saysDiv.innerHTML = `"${response}"`;
+                
+                updateStats();
+                showPopup('🍪 Doraemon đã no bụng!', 'success');
+                createBeep(1200, 300);
+            });
+            
+            playBtn.addEventListener('click', () => {
+                stats.happiness = Math.min(100, stats.happiness + 20);
+                stats.energy = Math.max(0, stats.energy - 5);
+                
+                const response = responses.play[Math.floor(Math.random() * responses.play.length)];
+                saysDiv.innerHTML = `"${response}"`;
+                
+                updateStats();
+                showPopup('🎮 Doraemon thích chơi với bạn!', 'success');
+                createBeep(1000, 300);
+            });
+            
+            teachBtn.addEventListener('click', () => {
+                stats.intelligence = Math.min(100, stats.intelligence + 15);
+                stats.energy = Math.max(0, stats.energy - 3);
+                
+                const response = responses.teach[Math.floor(Math.random() * responses.teach.length)];
+                saysDiv.innerHTML = `"${response}"`;
+                
+                updateStats();
+                showPopup('📚 Doraemon thông minh hơn rồi!', 'success');
+                createBeep(1400, 300);
+            });
+            
+            // Initial stats display
+            updateStats();
+        }
+
+        // AI Game Generator
+        function initAIGameGenerator() {
+            const generateBtn = document.getElementById('generateGame');
+            const randomBtn = document.getElementById('randomGameIdea');
+            const playBtn = document.getElementById('playGeneratedGame');
+            const ideaInput = document.getElementById('gameIdea');
+            const canvas = document.getElementById('generatedGameCanvas');
+            const instructionsDiv = document.getElementById('gameInstructions');
+            const ctx = canvas.getContext('2d');
+            
+            let currentGame = null;
+            let gameRunning = false;
+            
+            const gameIdeas = [
+                'bắn alien xanh',
+                'đua xe tốc độ',
+                'nhảy qua chướng ngại vật',
+                'bắt pokemon',
+                'giải đố maze',
+                'tàu vũ trụ chiến đấu',
+                'thu thập kim cương',
+                'tránh bom',
+                'câu cá thần kỳ',
+                'xếp khối tetris'
+            ];
+            
+            const games = {
+                'bắn alien': {
+                    name: 'Alien Shooter',
+                    instructions: '🎯 Nhấp chuột để bắn alien! Di chuyển chuột để ngắm!',
+                    init: function() {
+                        this.player = { x: canvas.width / 2, y: canvas.height - 30 };
+                        this.aliens = [];
+                        this.bullets = [];
+                        this.score = 0;
+                        
+                        for (let i = 0; i < 5; i++) {
+                            this.aliens.push({
+                                x: 50 + i * 50,
+                                y: 50,
+                                width: 30,
+                                height: 30
+                            });
+                        }
+                    },
+                    update: function() {
+                        // Move bullets
+                        this.bullets.forEach((bullet, index) => {
+                            bullet.y -= 5;
+                            if (bullet.y < 0) {
+                                this.bullets.splice(index, 1);
+                            }
+                        });
+                        
+                        // Check collisions
+                        this.bullets.forEach((bullet, bIndex) => {
+                            this.aliens.forEach((alien, aIndex) => {
+                                if (bullet.x > alien.x && bullet.x < alien.x + alien.width &&
+                                    bullet.y > alien.y && bullet.y < alien.y + alien.height) {
+                                    this.aliens.splice(aIndex, 1);
+                                    this.bullets.splice(bIndex, 1);
+                                    this.score += 10;
+                                }
+                            });
+                        });
+                    },
+                    draw: function() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        
+                        // Draw player
+                        ctx.fillStyle = '#00ff00';
+                        ctx.fillRect(this.player.x - 10, this.player.y - 10, 20, 20);
+                        
+                        // Draw aliens
+                        ctx.fillStyle = '#ff0000';
+                        this.aliens.forEach(alien => {
+                            ctx.fillRect(alien.x, alien.y, alien.width, alien.height);
+                        });
+                        
+                        // Draw bullets
+                        ctx.fillStyle = '#ffff00';
+                        this.bullets.forEach(bullet => {
+                            ctx.fillRect(bullet.x - 2, bullet.y - 5, 4, 10);
+                        });
+                        
+                        // Draw score
+                        ctx.fillStyle = '#00ff00';
+                        ctx.font = '16px monospace';
+                        ctx.fillText(`Score: ${this.score}`, 10, 20);
+                        
+                        if (this.aliens.length === 0) {
+                            ctx.fillStyle = '#00ffff';
+                            ctx.font = '24px monospace';
+                            ctx.fillText('YOU WIN!', canvas.width/2 - 60, canvas.height/2);
+                        }
+                    }
+                },
+                'đua xe': {
+                    name: 'Racing Game',
+                    instructions: '🏎️ Dùng phím A/D để lái xe! Tránh chướng ngại vật!',
+                    init: function() {
+                        this.car = { x: canvas.width / 2, y: canvas.height - 50, width: 20, height: 30 };
+                        this.obstacles = [];
+                        this.speed = 2;
+                        this.score = 0;
+                    },
+                    update: function() {
+                        // Move obstacles
+                        this.obstacles.forEach((obs, index) => {
+                            obs.y += this.speed;
+                            if (obs.y > canvas.height) {
+                                this.obstacles.splice(index, 1);
+                                this.score += 1;
+                            }
+                        });
+                        
+                        // Add new obstacles
+                        if (Math.random() < 0.02) {
+                            this.obstacles.push({
+                                x: Math.random() * (canvas.width - 30),
+                                y: -30,
+                                width: 30,
+                                height: 30
+                            });
+                        }
+                        
+                        this.speed += 0.001;
+                    },
+                    draw: function() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        
+                        // Draw road
+                        ctx.fillStyle = '#444';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        
+                        // Draw car
+                        ctx.fillStyle = '#00ff00';
+                        ctx.fillRect(this.car.x, this.car.y, this.car.width, this.car.height);
+                        
+                        // Draw obstacles
+                        ctx.fillStyle = '#ff0000';
+                        this.obstacles.forEach(obs => {
+                            ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                        });
+                        
+                        // Draw score
+                        ctx.fillStyle = '#fff';
+                        ctx.font = '16px monospace';
+                        ctx.fillText(`Distance: ${this.score}`, 10, 20);
+                    }
+                }
+            };
+            
+            generateBtn.addEventListener('click', () => {
+                const idea = ideaInput.value.trim().toLowerCase();
+                if (!idea) {
+                    showPopup('Vui lòng nhập ý tưởng game!', 'error');
+                    return;
+                }
+                
+                generateBtn.disabled = true;
+                generateBtn.textContent = '🚀 Đang tạo...';
+                instructionsDiv.innerHTML = '🤖 AI đang lập trình game cho bạn...';
+                
+                setTimeout(() => {
+                    let selectedGame = null;
+                    
+                    if (idea.includes('bắn') || idea.includes('alien')) {
+                        selectedGame = games['bắn alien'];
+                    } else if (idea.includes('đua') || idea.includes('xe')) {
+                        selectedGame = games['đua xe'];
+                    } else {
+                        // Default to alien shooter
+                        selectedGame = games['bắn alien'];
+                    }
+                    
+                    currentGame = selectedGame;
+                    instructionsDiv.innerHTML = `
+                        <strong>🎮 ${currentGame.name}</strong><br>
+                        ${currentGame.instructions}<br>
+                        <span style="color: #ffff00;">Game đã sẵn sàng! Nhấn "Chơi game" để bắt đầu!</span>
+                    `;
+                    
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '🚀 Tạo game';
+                    showPopup(`🎮 Game "${currentGame.name}" đã được tạo!`, 'success');
+                    gameStats.aiResponses++;
+                    updateStats();
+                }, 2000);
+            });
+            
+            randomBtn.addEventListener('click', () => {
+                const randomIdea = gameIdeas[Math.floor(Math.random() * gameIdeas.length)];
+                ideaInput.value = randomIdea;
+                showPopup('🎲 Đã tạo ý tưởng ngẫu nhiên!', 'success');
+            });
+            
+            playBtn.addEventListener('click', () => {
+                if (!currentGame) {
+                    showPopup('Vui lòng tạo game trước!', 'error');
+                    return;
+                }
+                
+                if (gameRunning) {
+                    gameRunning = false;
+                    playBtn.textContent = '▶️ Chơi game';
+                    showPopup('⏸️ Game đã dừng!', 'success');
+                    return;
+                }
+                
+                gameRunning = true;
+                playBtn.textContent = '⏸️ Dừng game';
+                currentGame.init();
+                showPopup('🎮 Game bắt đầu!', 'success');
+                
+                // Game loop
+                const gameLoop = setInterval(() => {
+                    if (!gameRunning) {
+                        clearInterval(gameLoop);
+                        return;
+                    }
+                    
+                    currentGame.update();
+                    currentGame.draw();
+                }, 1000/60);
+            });
+            
+            // Mouse controls for alien shooter
+            canvas.addEventListener('mousemove', (e) => {
+                if (currentGame && currentGame.name === 'Alien Shooter' && gameRunning) {
+                    const rect = canvas.getBoundingClientRect();
+                    currentGame.player.x = e.clientX - rect.left;
+                }
+            });
+            
+            canvas.addEventListener('click', (e) => {
+                if (currentGame && currentGame.name === 'Alien Shooter' && gameRunning) {
+                    currentGame.bullets.push({
+                        x: currentGame.player.x,
+                        y: currentGame.player.y
+                    });
+                    createBeep(800, 100);
+                }
+            });
+            
+            // Keyboard controls for racing game
+            document.addEventListener('keydown', (e) => {
+                if (currentGame && currentGame.name === 'Racing Game' && gameRunning) {
+                    if (e.key.toLowerCase() === 'a' && currentGame.car.x > 0) {
+                        currentGame.car.x -= 10;
+                    }
+                    if (e.key.toLowerCase() === 'd' && currentGame.car.x < canvas.width - currentGame.car.width) {
+                        currentGame.car.x += 10;
+                    }
+                }
+            });
+        }
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('digitalRain');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
